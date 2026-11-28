@@ -47,6 +47,78 @@ public:
     virtual Blocks* clone() const = 0;
 };
 
+class BlockI : public Blocks {
+public:
+    BlockI() {
+        shape[0][1] = 'I';
+        shape[1][1] = 'I';
+        shape[2][1] = 'I';
+        shape[3][1] = 'I';
+    }
+    void rotate() override { rotateSquare(4); }
+    Blocks* clone() const override { return new BlockI(*this); }
+};
+
+class BlockO : public Blocks {
+public:
+    BlockO() {
+        shape[1][1] = 'O'; shape[1][2] = 'O';
+        shape[2][1] = 'O'; shape[2][2] = 'O';
+    }
+    void rotate() override { /* Khối O không xoay */ }
+    Blocks* clone() const override { return new BlockO(*this); }
+};
+
+class BlockT : public Blocks {
+public:
+    BlockT() {
+        shape[1][1] = 'T';
+        shape[2][0] = 'T'; shape[2][1] = 'T'; shape[2][2] = 'T';
+    }
+    void rotate() override { rotateSquare(3); }
+    Blocks* clone() const override { return new BlockT(*this); }
+};
+
+class BlockS : public Blocks {
+public:
+    BlockS() {
+        shape[1][1] = 'S'; shape[1][2] = 'S';
+        shape[2][0] = 'S'; shape[2][1] = 'S';
+    }
+    void rotate() override { rotateSquare(3); }
+    Blocks* clone() const override { return new BlockS(*this); }
+};
+
+class BlockZ : public Blocks {
+public:
+    BlockZ() {
+        shape[1][0] = 'Z'; shape[1][1] = 'Z';
+        shape[2][1] = 'Z'; shape[2][2] = 'Z';
+    }
+    void rotate() override { rotateSquare(3); }
+    Blocks* clone() const override { return new BlockZ(*this); }
+};
+
+class BlockJ : public Blocks {
+public:
+    BlockJ() {
+        shape[1][0] = 'J';
+        shape[2][0] = 'J'; shape[2][1] = 'J'; shape[2][2] = 'J';
+    }
+    void rotate() override { rotateSquare(3); }
+    Blocks* clone() const override { return new BlockJ(*this); }
+};
+
+class BlockL : public Blocks {
+public:
+    BlockL() {
+        shape[1][2] = 'L';
+        shape[2][0] = 'L'; shape[2][1] = 'L'; shape[2][2] = 'L';
+    }
+    void rotate() override { rotateSquare(3); }
+    Blocks* clone() const override { return new BlockL(*this); }
+};
+
 char cur[4][4];   // SV4: hình dạng của khối đang rơi (đã tính xoay)
 char blocks[][4][4] = {
         { { ' ','I',' ',' ' },
