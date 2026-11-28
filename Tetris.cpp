@@ -10,7 +10,43 @@ using namespace std;
 #define W 15
 char board[H][W] = {};
 
-int x, y, b;
+int x, y;
+
+// Base class Blocks: áp dụng OOP và tính đa hình cho chức năng xoay
+class Blocks {
+protected:
+    char shape[4][4];
+
+    void rotateSquare(int n) {
+        char temp[4][4];
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                temp[i][j] = ' ';
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                temp[i][j] = shape[n - 1 - j][i];
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                shape[i][j] = temp[i][j];
+    }
+
+public:
+    Blocks() {
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                shape[i][j] = ' ';
+    }
+
+    virtual ~Blocks() {}
+
+    char getCell(int i, int j) const {
+        return shape[i][j];
+    }
+
+    virtual void rotate() = 0;
+    virtual Blocks* clone() const = 0;
+};
+
 char cur[4][4];   // SV4: hình dạng của khối đang rơi (đã tính xoay)
 char blocks[][4][4] = {
         { { ' ','I',' ',' ' },
