@@ -1,7 +1,6 @@
 % ============================================================
-%  BÁO CÁO ĐỒ ÁN MÔN HỌC SS004.R11 – GAME TETRIS – TUẦN 1
+%  BÁO CÁO ĐỒ ÁN MÔN HỌC SS004.R11 – GAME TETRIS
 %  Biên dịch bằng XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX)
-%  Chỗ cần điền: tìm "[" màu đỏ, hoặc chỉnh các \newcommand ở khối THÔNG TIN NHÓM
 % ============================================================
 \documentclass[a4paper]{article}
 \usepackage[fontsize=13pt]{scrextend} % Cỡ chữ nội dung chuẩn 13pt
@@ -176,8 +175,7 @@
 {\Large\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC}\\[0.5cm]
 {\large Môn học: SS004 – Lớp: R11}\\[0.9cm]
 {\fontsize{26}{30}\selectfont\bfseries\color{uitblue} GAME TETRIS}\\[0.4cm]
-{\large\itshape Xây dựng game Tetris bằng C++ (chạy trên console)}\\[0.9cm]
-{\large\bfseries BÁO CÁO TUẦN 1}\\[3pt]
+{\large\itshape Xây dựng game Tetris bằng C++ (chạy trên console)}\\
 {\normalsize Hợp đồng nhóm – Các link công cụ – Giới thiệu và hướng dẫn chơi game}\\[1.1cm]
 
 \begin{flushleft}
@@ -191,7 +189,7 @@
                              & \tvC & -- \mssvC\\
                              & \tvD & -- \mssvD\\
                              & \tvE & -- \mssvE\\[8pt]
-\textbf{Tuần:}               & \multicolumn{2}{l}{1 (09/11/2026 -- 15/11/2026)}\\
+
 \end{tabular}
 \end{flushleft}
 \vfill
@@ -223,7 +221,6 @@
 \textbf{Tên nhóm} & Nhom08 \\ \hline
 \textbf{Đề tài đồ án} & Xây dựng game Tetris bằng C++ (chạy trên console) \\ \hline
 \textbf{Ngày lập hợp đồng} & 11/11/2026 \\ \hline
-\textbf{Hạn nộp tuần 1} & 22:00, ngày 12/11/2026 \\ \hline
 \end{tabularx}
 \vspace{8pt}
 \caption{Thông tin chung của hợp đồng nhóm}
@@ -263,23 +260,24 @@ Cách chia dựa trên các thành phần của game mà giảng viên liệt k�
 \begin{table}[H]
 \centering
 \renewcommand{\tabularxcolumn}[1]{m{#1}}
-\begin{tabularx}{\linewidth}{|c|>{\hsize=1.3\hsize\raggedright\arraybackslash}X|>{\hsize=0.85\hsize\raggedright\arraybackslash}X|>{\hsize=0.85\hsize\raggedright\arraybackslash}X|c|}
+\renewcommand{\arraystretch}{1.3} % Tạo khoảng cách thoáng cho các dòng
+\begin{tabularx}{\linewidth}{|c|>{\hsize=1.2\hsize\raggedright\arraybackslash}X|>{\hsize=0.8\hsize\raggedright\arraybackslash}X|c|}
 \hline
 \textbf{TV} &
 \centering\arraybackslash\textbf{Mô-đun cốt lõi (khung của thầy)} &
 \centering\arraybackslash\textbf{Chức năng mở rộng} &
-\centering\arraybackslash\textbf{Phần báo cáo} &
-\textbf{Thành viên} \\ \hline
-1 & Bảng chơi \& hiển thị: \texttt{board}, \texttt{initBoard}, \texttt{draw} & Giao diện: màu theo loại khối, khung thông tin & Mục~3.1: Giới thiệu chung về trò chơi Tetris & Bảo \\ \hline
-2 & Khối gạch: mảng \texttt{blocks}, sinh khối ngẫu nhiên & Đủ 7 loại khối, mỗi loại một khối & Mục~1: Hợp đồng nhóm & Đạt \\ \hline
-3 & Di chuyển \& va chạm: \texttt{canMove}, phím \texttt{a}/\texttt{d}/\texttt{x} & Xoay khối 90$^\circ$ và phím xoay & Mục~3.3: Các chức năng chính & Minh \\ \hline
-4 & Đặt/xóa khối và cố định khối: \texttt{block2Board}, \texttt{boardDelBlock}, rơi tự động & Điểm số, level, tốc độ rơi tăng dần & Mục~3.2: Cách chơi & Lĩnh \\ \hline
-5 & Xóa dòng đầy: \texttt{removeLine} & Menu, tạm dừng, game over, chơi lại & Mục~2: link công cụ; hình minh họa & Nam \\ \hline
+\textbf{Thành viên} \tabularnewline \hline
+1 & Bảng chơi \& hiển thị: \texttt{board}, \texttt{initBoard}, \texttt{draw} & Giao diện: màu theo loại khối, khung thông tin & Bảo \\ \hline
+2 & Khối gạch: mảng \texttt{blocks}, sinh khối ngẫu nhiên & Đủ 7 loại khối, mỗi loại một khối & Đạt \\ \hline
+3 & Di chuyển \& va chạm: \texttt{canMove}, phím \texttt{a}/\texttt{d}/\texttt{x} & Xoay khối 90$^\circ$ và phím xoay & Minh \\ \hline
+4 & Đặt/xóa khối và cố định khối: \texttt{block2Board}, \texttt{boardDelBlock}, rơi tự động & Điểm số, level, tốc độ rơi tăng dần & Lĩnh \\ \hline
+5 & Xóa dòng đầy: \texttt{removeLine} & Menu, tạm dừng, game over, chơi lại & Nam \\ \hline
 \end{tabularx}
 \vspace{8pt}
 \caption{Phân công công việc (mỗi người đều có 4 phần việc tương đương)}
 \label{tab:phancong}
 \end{table}
+
 \begin{table}[H]
 \centering
 
@@ -299,7 +297,6 @@ Người duyệt Pull Request & Các thành viên trong nhóm \\ \hline
 
 \subsection{Giao tiếp và họp nhóm}
 \begin{itemize}
-  \item Họp nhóm tối thiểu một lần mỗi tuần (trực tuyến); nội dung họp và việc cần làm được ghi lên Trello.
   \item Trao đổi hằng ngày qua Slack; tin nhắn liên quan đến phần việc của mình phải được trả lời trong vòng 24 giờ.
   \item Mỗi công việc là một thẻ Trello, ghi rõ người phụ trách, người review và hạn hoàn thành.
   \item Hạn nội bộ sớm hơn hạn nộp ít nhất 24 giờ (trước 22:00 ngày 11/11/2026) để còn thời gian ghép và kiểm tra.
@@ -390,7 +387,7 @@ Chúng tôi, các thành viên của nhóm, đã đọc, hiểu và cam kết th
 \centering
 
 \renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\linewidth}{|c|>{\centering\arraybackslash}X|c|c|>{\centering\arraybackslash}m{3.2cm}|}
+\begin{tabularx}{\linewidth}{|c|>{\centering\arraybackslash}X|c|c|>{\centering\arraybackslash}m{3.5cm}|}
 \hline
 \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Ngày ký} & \textbf{Chữ ký} \\ \hline
 1 & \tvA & \mssvA & 11/11/2026 & \chuky{sig1.png} \\ \hline
@@ -418,7 +415,7 @@ Chúng tôi, các thành viên của nhóm, đã đọc, hiểu và cam kết th
 \multicolumn{1}{|c|}{\textbf{Công cụ}} & \multicolumn{1}{c|}{\textbf{Dùng để làm gì}} & \multicolumn{1}{c|}{\textbf{Link}} \\ \hline
 Git (GitHub) & Lưu và quản lý mã nguồn, chia nhánh, Pull Request & \href{https://github.com/MinhhNguyeen/SS004_nhom_08_do_an_CK}{github.com/\allowbreak MinhhNguyeen/\allowbreak SS004DoAnCK} \\ \hline
 Trello & Chia việc, theo dõi tiến độ từng thành viên & \href{https://trello.com/invite/b/6af84160c54fc0dafaafce3b/ATTI29c2d3e7597facc604c6370312c5b80052E181AA/dồ-an-cuối-kỳ-ss004}{Trello Board – SS004 Game Tetris} \\ \hline
-Slack & Trao đổi hằng ngày, thông báo họp, biểu quyết & \href{https://ss004r11.slack.com/archives/C0CH1U6903G}{SS004r11.slack.com} \\ \hline
+Slack & Trao đổi hằng ngày, thông báo họp, biểu quyết & \href{https://ss004r11.slack.com/archives/C0CH1U6903G}{SS004.R11.slack.com} \\ \hline
 Overleaf & Viết báo cáo bằng LaTeX chung cả nhóm & \href{https://www.overleaf.com/project/6af83e9e4f8b6aee6f0ea2c8/share\#5a734a4d15dd4ae4e4d5203e0dd4c16b979b7dc121b1d5cd}{Overleaf Project – Nhom08} \\ \hline
 \end{tabularx}
 \vspace{8pt}
@@ -455,7 +452,7 @@ Thiết lập kênh trao đổi chung trên Slack làm kênh liên lạc chính 
     \item \textbf{Thiết lập ban đầu:} Mời 5 thành viên và giảng viên vào kênh làm việc (\texttt{SS004.R11}), thống nhất thống nhất các quy định.
     \item \textbf{Cách vận hành:} Sử dụng Slack để trao đổi, báo cáo khi gặp vấn đề, thông báo mỗi khi mở Pull Request cần duyệt, cũng biểu quyết thông qua các quyết định chung (theo nguyên tắc quá bán 3/5).
 
-    \item \textbf{Link:} \href{https://ss004r11.slack.com/archives/C0CH1U6903G}{SS004r11.slack.com}
+    \item \textbf{Link:} \href{https://ss004r11.slack.com/archives/C0CH1U6903G}{SS004.11.slack.com}
     
 \end{itemize}
 
@@ -563,8 +560,8 @@ Tetris là trò chơi xếp hình mà ai cũng học được trong 30 giây nh�
 \texttt{a} & Dịch khối sang trái & Có sẵn trong mã khởi tạo \\ \hline
 \texttt{d} & Dịch khối sang phải & Có sẵn trong mã khởi tạo \\ \hline
 \texttt{x} & Cho khối rơi nhanh xuống & Có sẵn trong mã khởi tạo \\ \hline
-\texttt{w} & Xoay khối 90$^\circ$ & Nhóm sẽ bổ sung \\ \hline
-\texttt{p} & Tạm dừng / tiếp tục & Nhóm sẽ bổ sung \\ \hline
+\texttt{w} & Xoay khối 90$^\circ$ & Nhóm đã bổ sung \\ \hline
+\texttt{p} & Tạm dừng / tiếp tục & Nhóm đã bổ sung \\ \hline
 \texttt{q} & Thoát game & Có sẵn trong mã khởi tạo \\ \hline
 \end{tabularx}
 \vspace{8pt}
