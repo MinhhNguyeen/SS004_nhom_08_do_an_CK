@@ -143,7 +143,7 @@ void spawn(int idx) {
 bool canMove(int dx, int dy) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (cur[i][j] != ' ') {
+            if (curBlock->getCell(i, j) != ' ') {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
                 if (xt < 1 || xt >= W - 1 || yt >= H - 1) return false;
@@ -152,38 +152,13 @@ bool canMove(int dx, int dy) {
     return true;
 }
 
-// ================= PHẦN XOAY KHỐI CỦA SV4 =================
-// Kích thước vùng xoay: I = 4, O = 0 (không cần xoay), các khối còn lại = 3
-int rotateSize() {
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            if (cur[i][j] != ' ') {
-                if (cur[i][j] == 'I') return 4;
-                if (cur[i][j] == 'O') return 0;
-                return 3;
-            }
-    return 0;
-}
-
-// Tạo bản xoay 90 độ theo chiều kim đồng hồ vào out; false nếu khối không xoay
-bool makeRotated(char out[4][4]) {
-    int n = rotateSize();
-    if (n == 0) return false;
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            out[i][j] = ' ';
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < n; j++)
-            out[i][j] = cur[n - 1 - j][i];
-    return true;
-}
-
+// ================= PHẦN XOAY KHỐI BẰNG ĐA HÌNH =================
 // Bản xoay hợp lệ khi không ra ngoài tường/đáy và không đè lên khối đã cố định.
 // Gọi sau boardDelBlock() nên board không còn chứa khối đang rơi.
-bool canRotate(char t[4][4]) {
+bool canRotate(const Blocks* rotatedBlock) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (t[i][j] != ' ') {
+            if (rotatedBlock->getCell(i, j) != ' ') {
                 int xt = x + j;
                 int yt = y + i;
                 if (xt < 1 || xt >= W - 1 || yt < 0 || yt >= H - 1) return false;
@@ -193,26 +168,28 @@ bool canRotate(char t[4][4]) {
 }
 
 void rotateBlock() {
-    char t[4][4];
-    if (!makeRotated(t)) return;   // khối O: không xoay
-    if (!canRotate(t)) return;     // vị trí không hợp lệ: giữ nguyên
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            cur[i][j] = t[i][j];
+    Blocks* rotated = curBlock->clone();
+    rotated->rotate(); // Gọi đa hình theo từng loại khối
+    if (canRotate(rotated)) {
+        delete curBlock;
+        curBlock = rotated;
+    } else {
+        delete rotated;
+    }
 }
-// ==========================================================
+// ================================================================
 
 void block2Board() {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (cur[i][j] != ' ')
-                board[y + i][x + j] = cur[i][j];
+            if (curBlock->getCell(i, j) != ' ')
+                board[y + i][x + j] = curBlock->getCell(i, j);
 }
 
 void boardDelBlock() {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (cur[i][j] != ' ')
+            if (curBlock->getCell(i, j) != ' ')
                 board[y + i][x + j] = ' ';
 }
 
@@ -294,9 +271,8 @@ int main()
     setupConsole();
     srand(time(0));
 
-    int baseBlocks[7] = { 0, 2, 11, 12, 13, 14, 15 };
     initBoard();
-    spawn(baseBlocks[rand() % 7]);
+    spawn(rand() % 7);
 
     int speed = 500;
     int timer = 0;
@@ -318,7 +294,10 @@ int main()
                 if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
                 if ((c == 'x' || c == 'X' || c == 's' || c == 'S') && canMove(0, 1)) y++;
                 if (c == 'w' || c == 'W') rotateBlock();    // SV4: W = xoay
-                if (c == 'q' || c == 'Q') return 0;
+                if (c == 'q' || c == 'Q') {
+                    delete curBlock;
+                    return 0;
+                }
             }
         }
 
@@ -331,7 +310,7 @@ int main()
                     speed -= 50 * lines;
                     if (speed < 150) speed = 150;        // SV5: giới hạn tốc độ tối đa
                 }
-                spawn(baseBlocks[rand() % 7]);
+                spawn(rand() % 7);
             }
             timer = 0;
         }
