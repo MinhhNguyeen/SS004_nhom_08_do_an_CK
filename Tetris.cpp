@@ -11,6 +11,9 @@ using namespace std;
 char board[H][W] = {};
 
 int x, y;
+int score = 0;
+int totalLines = 0;
+bool isPaused = false;
 
 // Base class Blocks: áp dụng OOP và tính đa hình cho chức năng xoay
 class Blocks {
@@ -219,15 +222,34 @@ void setupConsole() {
     system("cls");
 }
 
+void restoreConsole() {
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO cursorInfo;
+    GetConsoleCursorInfo(hOut, &cursorInfo);
+    cursorInfo.bVisible = TRUE;
+    SetConsoleCursorInfo(hOut, &cursorInfo);
+    cout << "\033[?25h";
+}
+
 void resetCursor() {
     COORD coord = { 0, 0 };
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
 }
 
-void draw() {
+void draw(int dropInterval) {
     resetCursor();
     string frame = "";
-    frame.reserve(1000);
+    frame.reserve(1400);
+    string panel[H] = {};
+    panel[1] = "TETRIS";
+    panel[3] = "Diem: " + to_string(score);
+    panel[4] = "So hang: " + to_string(totalLines);
+    panel[5] = "Nhip roi: " + to_string(dropInterval) + " ms";
+    panel[6] = "Trang thai: " + string(isPaused ? "Tam dung" : "Dang chay");
+    panel[9] = "Dieu khien:";
+    panel[10] = "P: Dung/tiep tuc";
+    panel[11] = "R: Tiep tuc";
+    panel[12] = "Q: Thoat";
 
     for (int i = 0; i < H; i++) {
         for (int j = 0; j < W; j++) {
@@ -239,6 +261,7 @@ void draw() {
             else if (board[i][j] == ' ')       frame += "  ";
             else                               frame += "[]";
         }
+        frame += "    | " + panel[i];
         if (i < H - 1) frame += "\n";
     }
     cout << frame << flush;
@@ -266,6 +289,16 @@ int removeLine() {
     return cleared;
 }
 
+int calculateScore(int lines) {
+    switch (lines) {
+        case 1: return 100;
+        case 2: return 300;
+        case 3: return 500;
+        case 4: return 800;
+        default: return 0;
+    }
+}
+
 int main()
 {
     setupConsole();
@@ -276,36 +309,50 @@ int main()
 
     int speed = 500;
     int timer = 0;
+    bool shouldExit = false;
 
-    while (1) {
+    while (!shouldExit) {
         boardDelBlock();
 
         while (kbhit()) {
             int c = getch();
             if (c == 0 || c == 224) {
                 c = getch();
-                if (c == 75 && canMove(-1, 0)) x--;
-                if (c == 77 && canMove(1, 0)) x++;
-                if (c == 80 && canMove(0, 1)) y++;
-                if (c == 72) rotateBlock();                 // SV4: mũi tên lên = xoay
+                if (!isPaused) {
+                    if (c == 75 && canMove(-1, 0)) x--;
+                    if (c == 77 && canMove(1, 0)) x++;
+                    if (c == 80 && canMove(0, 1)) y++;
+                    if (c == 72) rotateBlock();                 // SV4: mũi tên lên = xoay
+                }
             }
             else {
-                if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
-                if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
-                if ((c == 'x' || c == 'X' || c == 's' || c == 'S') && canMove(0, 1)) y++;
-                if (c == 'w' || c == 'W') rotateBlock();    // SV4: W = xoay
-                if (c == 'q' || c == 'Q') {
-                    delete curBlock;
-                    return 0;
+                if (c == 'p' || c == 'P') {
+                    isPaused = !isPaused;
+                }
+                else if (c == 'r' || c == 'R') {
+                    isPaused = false;
+                }
+                else if (c == 'q' || c == 'Q') {
+                    shouldExit = true;
+                }
+                else if (!isPaused) {
+                    if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
+                    if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
+                    if ((c == 'x' || c == 'X' || c == 's' || c == 'S') && canMove(0, 1)) y++;
+                    if (c == 'w' || c == 'W') rotateBlock();    // SV4: W = xoay
                 }
             }
         }
 
-        if (timer >= speed) {
+        if (shouldExit) break;
+
+        if (!isPaused && timer >= speed) {
             if (canMove(0, 1)) y++;
             else {
                 block2Board();
                 int lines = removeLine();                // SV5
+                score += calculateScore(lines);
+                totalLines += lines;
                 if (lines > 0 && speed > 150) {          // SV5: chỉ giảm khi có xóa hàng và chưa chạm tốc độ tối đa
                     speed -= 50 * lines;
                     if (speed < 150) speed = 150;        // SV5: giới hạn tốc độ tối đa
@@ -316,9 +363,13 @@ int main()
         }
 
         block2Board();
-        draw();
+        draw(speed);
         Sleep(50);
-        timer += 50;
+        if (!isPaused) timer += 50;
     }
+
+    delete curBlock;
+    curBlock = nullptr;
+    restoreConsole();
     return 0;
 }
