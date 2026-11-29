@@ -299,8 +299,9 @@ int main()
 
     int speed = 500;
     int timer = 0;
+    bool shouldExit = false;
 
-    while (1) {
+    while (!shouldExit) {
         boardDelBlock();
 
         while (kbhit()) {
@@ -322,8 +323,7 @@ int main()
                     isPaused = false;
                 }
                 else if (c == 'q' || c == 'Q') {
-                    delete curBlock;
-                    return 0;
+                    shouldExit = true;
                 }
                 else if (!isPaused) {
                     if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
@@ -333,6 +333,8 @@ int main()
                 }
             }
         }
+
+        if (shouldExit) break;
 
         if (!isPaused && timer >= speed) {
             if (canMove(0, 1)) y++;
@@ -355,5 +357,8 @@ int main()
         Sleep(50);
         if (!isPaused) timer += 50;
     }
+
+    delete curBlock;
+    curBlock = nullptr;
     return 0;
 }
