@@ -387,6 +387,13 @@ int main()
         if (!isPaused) timer += 50;
     }
 
+    if (gameOver) {
+        int c;
+        do {
+            c = getch();
+        } while (c != 'q' && c != 'Q');
+    }
+
     delete curBlock;
     curBlock = nullptr;
     restoreConsole();
