@@ -236,7 +236,7 @@ void resetCursor() {
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
 }
 
-void draw() {
+void draw(int dropInterval) {
     resetCursor();
     string frame = "";
     frame.reserve(1400);
@@ -244,6 +244,7 @@ void draw() {
     panel[1] = "TETRIS";
     panel[3] = "Diem: " + to_string(score);
     panel[4] = "So hang: " + to_string(totalLines);
+    panel[5] = "Nhip roi: " + to_string(dropInterval) + " ms";
     panel[6] = "Trang thai: " + string(isPaused ? "Tam dung" : "Dang chay");
     panel[9] = "Dieu khien:";
     panel[10] = "P: Dung/tiep tuc";
@@ -362,7 +363,7 @@ int main()
         }
 
         block2Board();
-        draw();
+        draw(speed);
         Sleep(50);
         if (!isPaused) timer += 50;
     }
