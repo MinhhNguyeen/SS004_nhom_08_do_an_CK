@@ -307,24 +307,34 @@ int main()
             int c = getch();
             if (c == 0 || c == 224) {
                 c = getch();
-                if (c == 75 && canMove(-1, 0)) x--;
-                if (c == 77 && canMove(1, 0)) x++;
-                if (c == 80 && canMove(0, 1)) y++;
-                if (c == 72) rotateBlock();                 // SV4: mũi tên lên = xoay
+                if (!isPaused) {
+                    if (c == 75 && canMove(-1, 0)) x--;
+                    if (c == 77 && canMove(1, 0)) x++;
+                    if (c == 80 && canMove(0, 1)) y++;
+                    if (c == 72) rotateBlock();                 // SV4: mũi tên lên = xoay
+                }
             }
             else {
-                if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
-                if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
-                if ((c == 'x' || c == 'X' || c == 's' || c == 'S') && canMove(0, 1)) y++;
-                if (c == 'w' || c == 'W') rotateBlock();    // SV4: W = xoay
-                if (c == 'q' || c == 'Q') {
+                if (c == 'p' || c == 'P') {
+                    isPaused = !isPaused;
+                }
+                else if (c == 'r' || c == 'R') {
+                    isPaused = false;
+                }
+                else if (c == 'q' || c == 'Q') {
                     delete curBlock;
                     return 0;
+                }
+                else if (!isPaused) {
+                    if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
+                    if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
+                    if ((c == 'x' || c == 'X' || c == 's' || c == 'S') && canMove(0, 1)) y++;
+                    if (c == 'w' || c == 'W') rotateBlock();    // SV4: W = xoay
                 }
             }
         }
 
-        if (timer >= speed) {
+        if (!isPaused && timer >= speed) {
             if (canMove(0, 1)) y++;
             else {
                 block2Board();
@@ -343,7 +353,7 @@ int main()
         block2Board();
         draw();
         Sleep(50);
-        timer += 50;
+        if (!isPaused) timer += 50;
     }
     return 0;
 }
