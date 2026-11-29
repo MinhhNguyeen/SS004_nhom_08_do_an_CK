@@ -222,6 +222,15 @@ void setupConsole() {
     system("cls");
 }
 
+void restoreConsole() {
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO cursorInfo;
+    GetConsoleCursorInfo(hOut, &cursorInfo);
+    cursorInfo.bVisible = TRUE;
+    SetConsoleCursorInfo(hOut, &cursorInfo);
+    cout << "\033[?25h";
+}
+
 void resetCursor() {
     COORD coord = { 0, 0 };
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
@@ -360,5 +369,6 @@ int main()
 
     delete curBlock;
     curBlock = nullptr;
+    restoreConsole();
     return 0;
 }
