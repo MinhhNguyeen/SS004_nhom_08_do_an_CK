@@ -13,6 +13,7 @@ char board[H][W] = {};
 int x, y;
 int score = 0;
 int totalLines = 0;
+bool isPaused = false;
 
 // Base class Blocks: áp dụng OOP và tính đa hình cho chức năng xoay
 class Blocks {
@@ -229,7 +230,16 @@ void resetCursor() {
 void draw() {
     resetCursor();
     string frame = "";
-    frame.reserve(1000);
+    frame.reserve(1400);
+    string panel[H] = {};
+    panel[1] = "TETRIS";
+    panel[3] = "Diem: " + to_string(score);
+    panel[4] = "So hang: " + to_string(totalLines);
+    panel[6] = "Trang thai: " + string(isPaused ? "Tam dung" : "Dang chay");
+    panel[9] = "Dieu khien:";
+    panel[10] = "P: Dung/tiep tuc";
+    panel[11] = "R: Tiep tuc";
+    panel[12] = "Q: Thoat";
 
     for (int i = 0; i < H; i++) {
         for (int j = 0; j < W; j++) {
@@ -241,6 +251,7 @@ void draw() {
             else if (board[i][j] == ' ')       frame += "  ";
             else                               frame += "[]";
         }
+        frame += "    | " + panel[i];
         if (i < H - 1) frame += "\n";
     }
     cout << frame << flush;
