@@ -11,6 +11,8 @@ using namespace std;
 char board[H][W] = {};
 
 int x, y;
+int score = 0;
+int totalLines = 0;
 
 // Base class Blocks: áp dụng OOP và tính đa hình cho chức năng xoay
 class Blocks {
@@ -266,6 +268,16 @@ int removeLine() {
     return cleared;
 }
 
+int calculateScore(int lines) {
+    switch (lines) {
+        case 1: return 100;
+        case 2: return 300;
+        case 3: return 500;
+        case 4: return 800;
+        default: return 0;
+    }
+}
+
 int main()
 {
     setupConsole();
@@ -306,6 +318,8 @@ int main()
             else {
                 block2Board();
                 int lines = removeLine();                // SV5
+                score += calculateScore(lines);
+                totalLines += lines;
                 if (lines > 0 && speed > 150) {          // SV5: chỉ giảm khi có xóa hàng và chưa chạm tốc độ tối đa
                     speed -= 50 * lines;
                     if (speed < 150) speed = 150;        // SV5: giới hạn tốc độ tối đa
