@@ -1,6 +1,6 @@
 # 🎮 Tetris Console (C++ OOP)
 
-Trò chơi **Tetris** kinh điển chạy trên Windows Console, được xây dựng bằng **C++** theo mô hình **Lập trình Hướng đối tượng (OOP)**, áp dụng **tính đa hình (Polymorphism)** cho cơ chế xoay khối.
+Trò chơi **Tetris** kinh điển chạy trên Windows Console, được xây dựng bằng **C++** theo mô hình **Lập trình Hướng đối tượng (OOP)**, áp dụng **tính đa hình (Polymorphism)** cho cơ chế xoay khối cùng nhiều tính năng hỗ trợ trải nghiệm chơi.
 
 ---
 
@@ -13,8 +13,12 @@ Trò chơi **Tetris** kinh điển chạy trên Windows Console, được xây d
     - `BlockO`: không xoay.
     - `BlockT`, `BlockS`, `BlockZ`, `BlockJ`, `BlockL`: xoay ma trận `3×3`.
   - Sử dụng Factory `createBlock()` và con trỏ đa hình `Blocks*` để quản lý khối đang rơi.
-- **Giao diện Console mượt mà:** Hỗ trợ UTF-8 (`SetConsoleOutputCP(65001)`), ẩn con trỏ nhấp nháy và vẽ lại khung hình tại chỗ không giật lag.
+- **Ghost Piece (Bóng khối rơi):** Tự động tính toán và hiển thị vị trí dự kiến khối sẽ chạm đáy (`getGhostY()`), giúp căn chỉnh chính xác hơn.
+- **Xem trước khối kế tiếp (Next Block Preview):** Hiển thị khối tiếp theo ngay trên bảng thông tin bên cạnh.
+- **Tính điểm & Thống kê:** Theo dõi `Điểm`, `Số hàng đã xóa` và `Trạng thái` (`Đang chạy` / `Tạm dừng` / `Thua`).
+- **Tạm dừng & Game Over:** Hỗ trợ tạm dừng/tiếp tục trong lúc chơi và phát hiện `GAME OVER` khi không thể sinh khối mới.
 - **Tăng tốc độ theo tiến độ:** Tốc độ rơi ban đầu `500ms`, giảm `50ms` cho mỗi hàng xóa được (tối đa `150ms`).
+- **Giao diện Console mượt mà:** Hỗ trợ UTF-8 (`SetConsoleOutputCP(65001)`), ẩn con trỏ nhấp nháy, vẽ lại khung hình tại chỗ và tự khôi phục console khi thoát.
 
 ---
 
@@ -26,6 +30,7 @@ Trò chơi **Tetris** kinh điển chạy trên Windows Console, được xây d
 | `→` hoặc `D` | Di chuyển sang phải |
 | `↓` hoặc `S` / `X` | Rơi nhanh xuống dưới |
 | `↑` hoặc `W` | Xoay khối 90° theo chiều kim đồng hồ |
+| `P` | Tạm dừng / Tiếp tục |
 | `Q` | Thoát trò chơi |
 
 ---
