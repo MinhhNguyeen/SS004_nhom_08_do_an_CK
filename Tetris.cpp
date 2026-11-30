@@ -14,6 +14,7 @@ int x, y;
 int score = 0;
 int totalLines = 0;
 bool isPaused = false;
+int nextIdx = 0;   // SV5: loại khối kế tiếp
 
 // Base class Blocks: áp dụng OOP và tính đa hình cho chức năng xoay
 class Blocks {
@@ -287,6 +288,17 @@ void draw(int dropInterval, bool gameOver = false, int ghostY = -1) {
         panel[12] = "Q: Thoat";
     }
 
+    // SV5: hiển thị khối kế tiếp
+    panel[13] = "Khoi ke tiep:";
+    Blocks* preview = createBlock(nextIdx);
+    for (int i = 0; i < 4; i++) {
+        string line = "";
+        for (int j = 0; j < 4; j++)
+            line += (preview->getCell(i, j) == ' ') ? "  " : "[]";
+        panel[14 + i] = line;
+    }
+    delete preview;
+
     for (int i = 0; i < H; i++) {
         for (int j = 0; j < W; j++) {
             if (i == H - 1 && j == 0)          frame += " \xE2\x96\x9D";             //  ▝ (góc dưới trái khít viền)
@@ -348,6 +360,7 @@ int main()
 
     initBoard();
     spawn(rand() % 7);
+    nextIdx = rand() % 7;
 
     int speed = 500;
     int timer = 0;
@@ -401,7 +414,8 @@ int main()
                     speed -= 50 * lines;
                     if (speed < 150) speed = 150;        // SV5: giới hạn tốc độ tối đa
                 }
-                spawn(rand() % 7);
+                spawn(nextIdx);          // khối đã hiển thị chính là khối rơi tiếp
+                nextIdx = rand() % 7;    // random khối kế tiếp mới
                 gameOver = !canSpawnCurrentBlock();
             }
             timer = 0;
