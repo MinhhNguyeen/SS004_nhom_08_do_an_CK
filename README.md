@@ -17,6 +17,7 @@ Trò chơi **Tetris** kinh điển chạy trên Windows Console, được xây d
 - **Xem trước khối kế tiếp (Next Block Preview):** Hiển thị khối tiếp theo ngay trên bảng thông tin bên cạnh.
 - **Tính điểm & Thống kê:** Theo dõi `Điểm`, `Số hàng đã xóa` và `Trạng thái` (`Đang chạy` / `Tạm dừng` / `Thua`).
 - **Tạm dừng & Game Over:** Hỗ trợ tạm dừng/tiếp tục trong lúc chơi và phát hiện `GAME OVER` khi không thể sinh khối mới.
+- **Hiệu ứng âm thanh:** Âm báo khi xoay/khóa khối, xóa hàng và game over.
 - **Tăng tốc độ theo tiến độ:** Tốc độ rơi ban đầu `500ms`, giảm `50ms` cho mỗi hàng xóa được (tối đa `150ms`).
 - **Giao diện Console mượt mà:** Hỗ trợ UTF-8 (`SetConsoleOutputCP(65001)`), ẩn con trỏ nhấp nháy, vẽ lại khung hình tại chỗ và tự khôi phục console khi thoát.
 
@@ -43,7 +44,7 @@ Trò chơi **Tetris** kinh điển chạy trên Windows Console, được xây d
 ### Biên dịch và chạy bằng `g++`
 
 ```powershell
-g++ -std=c++17 Tetris.cpp -o Tetris.exe
+g++ -std=c++17 Tetris.cpp -o Tetris.exe -pthread
 .\Tetris.exe
 ```
 

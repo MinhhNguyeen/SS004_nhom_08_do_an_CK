@@ -4,6 +4,10 @@
 #include <windows.h>
 #include <ctime>
 #include <string>
+#include <condition_variable>
+#include <mutex>
+#include <queue>
+#include <thread>
 
 using namespace std;
 #define H 20
@@ -15,6 +19,82 @@ int score = 0;
 int totalLines = 0;
 bool isPaused = false;
 int nextIdx = 0;   // SV5: loại khối kế tiếp
+
+enum class SoundEffect {
+    Rotate,
+    Lock,
+    LineClear,
+    GameOver
+};
+
+struct SoundRequest {
+    SoundEffect effect;
+    int lines;
+};
+
+class SoundManager {
+public:
+    SoundManager() : worker(&SoundManager::run, this) {}
+
+    ~SoundManager() {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            stopping = true;
+        }
+        wake.notify_one();
+        if (worker.joinable()) worker.join();
+    }
+
+    void play(SoundEffect effect, int lines = 0) {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            if (stopping) return;
+            if (effect == SoundEffect::Rotate && rotatePending) return;
+            if (effect == SoundEffect::Rotate) rotatePending = true;
+            requests.push({ effect, lines });
+        }
+        wake.notify_one();
+    }
+
+private:
+    void run() {
+        while (true) {
+            SoundRequest request;
+            {
+                std::unique_lock<std::mutex> lock(mutex);
+                wake.wait(lock, [this]() { return stopping || !requests.empty(); });
+                if (stopping && requests.empty()) return;
+                request = requests.front();
+                requests.pop();
+                if (request.effect == SoundEffect::Rotate) rotatePending = false;
+            }
+
+            switch (request.effect) {
+                case SoundEffect::Rotate:
+                    Beep(900, 50);
+                    break;
+                case SoundEffect::Lock:
+                    Beep(450, 70);
+                    break;
+                case SoundEffect::LineClear:
+                    Beep(700, 80);
+                    if (request.lines > 1) Beep(1050, 120);
+                    break;
+                case SoundEffect::GameOver:
+                    Beep(500, 120);
+                    Beep(300, 200);
+                    break;
+            }
+        }
+    }
+
+    std::mutex mutex;
+    std::condition_variable wake;
+    std::queue<SoundRequest> requests;
+    bool rotatePending = false;
+    bool stopping = false;
+    std::thread worker;
+};
 
 // Base class Blocks: áp dụng OOP và tính đa hình cho chức năng xoay
 class Blocks {
@@ -201,12 +281,20 @@ bool canRotate(const Blocks* rotatedBlock) {
     return true;
 }
 
-void rotateBlock() {
+void rotateBlock(SoundManager& soundManager) {
     Blocks* rotated = curBlock->clone();
     rotated->rotate(); // Gọi đa hình theo từng loại khối
+    bool changed = false;
+    for (int i = 0; i < 4 && !changed; i++)
+        for (int j = 0; j < 4; j++)
+            if (curBlock->getCell(i, j) != rotated->getCell(i, j)) {
+                changed = true;
+                break;
+            }
     if (canRotate(rotated)) {
         delete curBlock;
         curBlock = rotated;
+        if (changed) soundManager.play(SoundEffect::Rotate);
     } else {
         delete rotated;
     }
@@ -355,6 +443,7 @@ int calculateScore(int lines) {
 
 int main()
 {
+    SoundManager soundManager;
     setupConsole();
     srand(time(0));
 
@@ -379,7 +468,7 @@ int main()
                     if (c == 75 && canMove(-1, 0)) x--;
                     if (c == 77 && canMove(1, 0)) x++;
                     if (c == 80 && canMove(0, 1)) y++;
-                    if (c == 72) rotateBlock();                 // SV4: mũi tên lên = xoay
+                    if (c == 72) rotateBlock(soundManager);      // SV4: mũi tên lên = xoay
                 }
             }
             else {
@@ -396,7 +485,7 @@ int main()
                     if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
                     if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
                     if ((c == 'x' || c == 'X' || c == 's' || c == 'S') && canMove(0, 1)) y++;
-                    if (c == 'w' || c == 'W') rotateBlock();    // SV4: W = xoay
+                    if (c == 'w' || c == 'W') rotateBlock(soundManager); // SV4: W = xoay
                 }
             }
         }
@@ -407,7 +496,9 @@ int main()
             if (canMove(0, 1)) y++;
             else {
                 block2Board();
+                soundManager.play(SoundEffect::Lock);
                 int lines = removeLine();                // SV5
+                if (lines > 0) soundManager.play(SoundEffect::LineClear, lines);
                 score += calculateScore(lines);
                 totalLines += lines;
                 if (lines > 0 && speed > 150) {          // SV5: chỉ giảm khi có xóa hàng và chưa chạm tốc độ tối đa
@@ -417,6 +508,7 @@ int main()
                 spawn(nextIdx);          // khối đã hiển thị chính là khối rơi tiếp
                 nextIdx = rand() % 7;    // random khối kế tiếp mới
                 gameOver = !canSpawnCurrentBlock();
+                if (gameOver) soundManager.play(SoundEffect::GameOver);
             }
             timer = 0;
         }
