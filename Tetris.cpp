@@ -167,24 +167,6 @@ bool canMove(int dx, int dy) {
     return true;
 }
 
-// ================= BÓNG CỦA KHỐI (GHOST PIECE) =================
-// Tìm hàng y mà khối sẽ chạm đáy nếu thả thẳng xuống.
-// Chỉ gọi khi board KHÔNG chứa khối đang rơi (sau boardDelBlock, trước block2Board).
-int getGhostY() {
-    int dy = 0;
-    while (canMove(0, dy + 1)) dy++;
-    return y + dy;
-}
-
-// Ô (i, j) trên bàn chơi có thuộc bóng của khối không?
-bool isGhostCell(int i, int j, int ghostY) {
-    int bi = i - ghostY;
-    int bj = j - x;
-    if (bi < 0 || bi >= 4 || bj < 0 || bj >= 4) return false;
-    return curBlock->getCell(bi, bj) != ' ';
-}
-// ================================================================
-
 // ================= PHẦN XOAY KHỐI BẰNG ĐA HÌNH =================
 // Bản xoay hợp lệ khi không ra ngoài tường/đáy và không đè lên khối đã cố định.
 // Gọi sau boardDelBlock() nên board không còn chứa khối đang rơi.
@@ -266,8 +248,7 @@ void resetCursor() {
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
 }
 
-// ghostY < 0 nghĩa là không vẽ bóng (ví dụ khi game over)
-void draw(int dropInterval, bool gameOver = false, int ghostY = -1) {
+void draw(int dropInterval, bool gameOver = false) {
     resetCursor();
     string frame = "";
     frame.reserve(1400);
@@ -294,13 +275,7 @@ void draw(int dropInterval, bool gameOver = false, int ghostY = -1) {
             else if (i == H - 1)               frame += "\xE2\x96\x80\xE2\x96\x80"; // ▀▀ (viền đáy nằm sát mép trên)
             else if (j == 0)                   frame += " \xE2\x96\x90";             //  ▐ (viền trái sát mép trong)
             else if (j == W - 1)               frame += "\xE2\x96\x8C ";             // ▌  (viền phải sát mép trong)
-            else if (board[i][j] == ' ') {
-                // Ô trống: nếu thuộc bóng thì vẽ ░░, ngược lại để trống
-                if (ghostY >= 0 && isGhostCell(i, j, ghostY))
-                    frame += "\xE2\x96\x91\xE2\x96\x91";                             // ░░ (bóng của khối)
-                else
-                    frame += "  ";
-            }
+            else if (board[i][j] == ' ')       frame += "  ";
             else                               frame += "[]";
         }
         frame += "    | " + panel[i];
@@ -353,7 +328,6 @@ int main()
     int timer = 0;
     bool shouldExit = false;
     bool gameOver = false;
-    int ghostY = -1;                                     // vị trí hàng của bóng
 
     while (!shouldExit && !gameOver) {
         boardDelBlock();
@@ -407,13 +381,8 @@ int main()
             timer = 0;
         }
 
-        if (!gameOver) {
-            ghostY = getGhostY();                        // tính bóng khi board chưa chứa khối đang rơi
-            block2Board();
-        } else {
-            ghostY = -1;                                 // game over thì không vẽ bóng
-        }
-        draw(speed, gameOver, ghostY);
+        if (!gameOver) block2Board();
+        draw(speed, gameOver);
         Sleep(50);
         if (!isPaused) timer += 50;
     }
