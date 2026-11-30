@@ -167,24 +167,6 @@ bool canMove(int dx, int dy) {
     return true;
 }
 
-// ================= BÓNG CỦA KHỐI (GHOST PIECE) =================
-// Tìm hàng y mà khối sẽ chạm đáy nếu thả thẳng xuống.
-// Chỉ gọi khi board KHÔNG chứa khối đang rơi (sau boardDelBlock, trước block2Board).
-int getGhostY() {
-    int dy = 0;
-    while (canMove(0, dy + 1)) dy++;
-    return y + dy;
-}
-
-// Ô (i, j) trên bàn chơi có thuộc bóng của khối không?
-bool isGhostCell(int i, int j, int ghostY) {
-    int bi = i - ghostY;
-    int bj = j - x;
-    if (bi < 0 || bi >= 4 || bj < 0 || bj >= 4) return false;
-    return curBlock->getCell(bi, bj) != ' ';
-}
-// ================================================================
-
 // ================= PHẦN XOAY KHỐI BẰNG ĐA HÌNH =================
 // Bản xoay hợp lệ khi không ra ngoài tường/đáy và không đè lên khối đã cố định.
 // Gọi sau boardDelBlock() nên board không còn chứa khối đang rơi.
