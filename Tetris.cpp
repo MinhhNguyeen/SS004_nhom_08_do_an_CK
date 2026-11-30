@@ -143,6 +143,18 @@ void spawn(int idx) {
     x = 5; y = 0;
 }
 
+bool canSpawnCurrentBlock() {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (curBlock->getCell(i, j) != ' ') {
+                int xt = x + j;
+                int yt = y + i;
+                if (xt < 1 || xt >= W - 1 || yt < 0 || yt >= H - 1) return false;
+                if (board[yt][xt] != ' ') return false;
+            }
+    return true;
+}
+
 bool canMove(int dx, int dy) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
@@ -236,7 +248,7 @@ void resetCursor() {
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
 }
 
-void draw(int dropInterval) {
+void draw(int dropInterval, bool gameOver = false) {
     resetCursor();
     string frame = "";
     frame.reserve(1400);
@@ -245,11 +257,16 @@ void draw(int dropInterval) {
     panel[3] = "Diem: " + to_string(score);
     panel[4] = "So hang: " + to_string(totalLines);
     panel[5] = "Nhip roi: " + to_string(dropInterval) + " ms";
-    panel[6] = "Trang thai: " + string(isPaused ? "Tam dung" : "Dang chay");
-    panel[9] = "Dieu khien:";
-    panel[10] = "P: Dung/tiep tuc";
-    panel[11] = "R: Tiep tuc";
-    panel[12] = "Q: Thoat";
+    panel[6] = "Trang thai: " + string(gameOver ? "Thua" : (isPaused ? "Tam dung" : "Dang chay"));
+    if (gameOver) {
+        panel[8] = "GAME OVER";
+        panel[9] = "Nhan Q de thoat";
+    } else {
+        panel[9] = "Dieu khien:";
+        panel[10] = "P: Dung/tiep tuc";
+        panel[11] = "R: Tiep tuc";
+        panel[12] = "Q: Thoat";
+    }
 
     for (int i = 0; i < H; i++) {
         for (int j = 0; j < W; j++) {
@@ -310,8 +327,9 @@ int main()
     int speed = 500;
     int timer = 0;
     bool shouldExit = false;
+    bool gameOver = false;
 
-    while (!shouldExit) {
+    while (!shouldExit && !gameOver) {
         boardDelBlock();
 
         while (kbhit()) {
@@ -358,14 +376,22 @@ int main()
                     if (speed < 150) speed = 150;        // SV5: giới hạn tốc độ tối đa
                 }
                 spawn(rand() % 7);
+                gameOver = !canSpawnCurrentBlock();
             }
             timer = 0;
         }
 
-        block2Board();
-        draw(speed);
+        if (!gameOver) block2Board();
+        draw(speed, gameOver);
         Sleep(50);
         if (!isPaused) timer += 50;
+    }
+
+    if (gameOver) {
+        int c;
+        do {
+            c = getch();
+        } while (c != 'q' && c != 'Q');
     }
 
     delete curBlock;
