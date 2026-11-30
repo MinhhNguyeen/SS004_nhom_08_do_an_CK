@@ -353,6 +353,7 @@ int main()
     int timer = 0;
     bool shouldExit = false;
     bool gameOver = false;
+    int ghostY = -1;                                     // vị trí hàng của bóng
 
     while (!shouldExit && !gameOver) {
         boardDelBlock();
@@ -406,8 +407,13 @@ int main()
             timer = 0;
         }
 
-        if (!gameOver) block2Board();
-        draw(speed, gameOver);
+        if (!gameOver) {
+            ghostY = getGhostY();                        // tính bóng khi board chưa chứa khối đang rơi
+            block2Board();
+        } else {
+            ghostY = -1;                                 // game over thì không vẽ bóng
+        }
+        draw(speed, gameOver, ghostY);
         Sleep(50);
         if (!isPaused) timer += 50;
     }
