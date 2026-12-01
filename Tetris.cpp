@@ -71,20 +71,32 @@ private:
 
             switch (request.effect) {
                 case SoundEffect::Rotate:
-                    Beep(900, 50);
+                    beepChecked(900, 50);
                     break;
                 case SoundEffect::Lock:
-                    Beep(450, 70);
+                    beepChecked(450, 70);
                     break;
                 case SoundEffect::LineClear:
-                    Beep(700, 80);
-                    if (request.lines > 1) Beep(1050, 120);
+                    beepChecked(700, 80);
+                    if (request.lines > 1) beepChecked(1050, 120);
                     break;
                 case SoundEffect::GameOver:
-                    Beep(500, 120);
-                    Beep(300, 200);
+                    beepChecked(500, 120);
+                    beepChecked(300, 200);
                     break;
             }
+
+            if (request.effect == SoundEffect::Rotate) {
+                std::lock_guard<std::mutex> lock(mutex);
+                rotatePending = false;
+            }
+        }
+    }
+
+    void beepChecked(DWORD freq, DWORD dur) {
+        if (!Beep(freq, dur) && !beepErrorReported) {
+            beepErrorReported = true;
+            OutputDebugStringA("Tetris: Beep() failed; sound effects may be unavailable.\n");
         }
     }
 
@@ -93,6 +105,7 @@ private:
     std::queue<SoundRequest> requests;
     bool rotatePending = false;
     bool stopping = false;
+    bool beepErrorReported = false;
     std::thread worker;
 };
 
