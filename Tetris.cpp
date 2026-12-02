@@ -71,18 +71,18 @@ private:
 
             switch (request.effect) {
                 case SoundEffect::Rotate:
-                    beepChecked(900, 50);
+                    beepChecked(950, 150);
                     break;
                 case SoundEffect::Lock:
-                    beepChecked(450, 70);
+                    beepChecked(420, 160);
                     break;
                 case SoundEffect::LineClear:
-                    beepChecked(700, 80);
-                    if (request.lines > 1) beepChecked(1050, 120);
+                    beepChecked(750, 160);
+                    if (request.lines > 1) beepChecked(1100, 200);
                     break;
                 case SoundEffect::GameOver:
-                    beepChecked(500, 120);
-                    beepChecked(300, 200);
+                    beepChecked(500, 180);
+                    beepChecked(280, 260);
                     break;
             }
 
