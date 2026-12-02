@@ -16,7 +16,7 @@ Trò chơi **Tetris** kinh điển chạy trên Windows Console, được xây d
 - **Ghost Piece (Bóng khối rơi):** Tự động tính toán và hiển thị vị trí dự kiến khối sẽ chạm đáy (`getGhostY()`), giúp căn chỉnh chính xác hơn.
 - **Xem trước khối kế tiếp (Next Block Preview):** Hiển thị khối tiếp theo ngay trên bảng thông tin bên cạnh.
 - **Tính điểm & Thống kê:** Theo dõi `Điểm`, `Số hàng đã xóa` và `Trạng thái` (`Đang chạy` / `Tạm dừng` / `Thua`).
-- **Tạm dừng & Game Over:** Hỗ trợ tạm dừng/tiếp tục trong lúc chơi và phát hiện `GAME OVER` khi không thể sinh khối mới.
+- **Tạm dừng, Game Over & Chơi lại:** Hỗ trợ tạm dừng/tiếp tục, phát hiện `GAME OVER` khi không thể sinh khối mới và bắt đầu ván mới sau khi game over.
 - **Hiệu ứng âm thanh:** Âm báo khi xoay/khóa khối, xóa hàng và game over.
 - **Tăng tốc độ theo tiến độ:** Tốc độ rơi ban đầu `500ms`, giảm `50ms` cho mỗi hàng xóa được (tối đa `150ms`).
 - **Giao diện Console mượt mà:** Hỗ trợ UTF-8 (`SetConsoleOutputCP(65001)`), ẩn con trỏ nhấp nháy, vẽ lại khung hình tại chỗ và tự khôi phục console khi thoát.
@@ -32,7 +32,8 @@ Trò chơi **Tetris** kinh điển chạy trên Windows Console, được xây d
 | `↓` hoặc `S` / `X` | Rơi nhanh xuống dưới |
 | `↑` hoặc `W` | Xoay khối 90° theo chiều kim đồng hồ |
 | `P` | Tạm dừng / Tiếp tục |
-| `Q` | Thoát trò chơi |
+| `N` hoặc `Enter` (sau Game Over) | Bắt đầu ván mới |
+| `Q` | Thoát trò chơi (cả ở màn hình Game Over) |
 
 ---
 
