@@ -381,7 +381,7 @@ void draw(int dropInterval, bool gameOver = false, int ghostY = -1) {
     panel[6] = "Trang thai: " + string(gameOver ? "Thua" : (isPaused ? "Tam dung" : "Dang chay"));
     if (gameOver) {
         panel[8] = "GAME OVER";
-        panel[9] = "Nhan Q de thoat";
+        panel[9] = "Nhan Q de thoat game";
     } else {
         panel[9] = "Dieu khien:";
         panel[10] = "P: Dung/tiep tuc";
