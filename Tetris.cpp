@@ -381,7 +381,8 @@ void draw(int dropInterval, bool gameOver = false, int ghostY = -1) {
     panel[6] = "Trang thai: " + string(gameOver ? "Thua" : (isPaused ? "Tam dung" : "Dang chay"));
     if (gameOver) {
         panel[8] = "GAME OVER";
-        panel[9] = "Nhan Q de thoat game";
+        panel[9] = "N/Enter: Choi lai";
+        panel[10] = "Q: Thoat";
     } else {
         panel[9] = "Dieu khien:";
         panel[10] = "P: Dung/tiep tuc";
@@ -460,89 +461,99 @@ int main()
     setupConsole();
     srand(time(0));
 
-    initBoard();
-    spawn(rand() % 7);
-    nextIdx = rand() % 7;
-
     int speed = 500;
     int timer = 0;
     bool shouldExit = false;
     bool gameOver = false;
     int ghostY = -1;                                     // vị trí hàng của bóng
 
-    while (!shouldExit && !gameOver) {
-        boardDelBlock();
+    do {
+        initBoard();
+        score = 0;
+        totalLines = 0;
+        isPaused = false;
+        spawn(rand() % 7);
+        nextIdx = rand() % 7;
+        speed = 500;
+        timer = 0;
+        gameOver = false;
+        ghostY = -1;
 
-        while (kbhit()) {
-            int c = getch();
-            if (c == 0 || c == 224) {
-                c = getch();
-                if (!isPaused) {
-                    if (c == 75 && canMove(-1, 0)) x--;
-                    if (c == 77 && canMove(1, 0)) x++;
-                    if (c == 80 && canMove(0, 1)) y++;
-                    if (c == 72) rotateBlock(soundManager);      // SV4: mũi tên lên = xoay
+        while (!shouldExit && !gameOver) {
+            boardDelBlock();
+
+            while (kbhit()) {
+                int c = getch();
+                if (c == 0 || c == 224) {
+                    c = getch();
+                    if (!isPaused) {
+                        if (c == 75 && canMove(-1, 0)) x--;
+                        if (c == 77 && canMove(1, 0)) x++;
+                        if (c == 80 && canMove(0, 1)) y++;
+                        if (c == 72) rotateBlock(soundManager);      // SV4: mũi tên lên = xoay
+                    }
+                }
+                else {
+                    if (c == 'p' || c == 'P') {
+                        isPaused = !isPaused;
+                    }
+                    else if (c == 'r' || c == 'R') {
+                        isPaused = false;
+                    }
+                    else if (c == 'q' || c == 'Q') {
+                        shouldExit = true;
+                    }
+                    else if (!isPaused) {
+                        if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
+                        if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
+                        if ((c == 'x' || c == 'X' || c == 's' || c == 'S') && canMove(0, 1)) y++;
+                        if (c == 'w' || c == 'W') rotateBlock(soundManager); // SV4: W = xoay
+                    }
                 }
             }
-            else {
-                if (c == 'p' || c == 'P') {
-                    isPaused = !isPaused;
+
+            if (shouldExit) break;
+
+            if (!isPaused && timer >= speed) {
+                if (canMove(0, 1)) y++;
+                else {
+                    block2Board();
+                    soundManager.play(SoundEffect::Lock);
+                    int lines = removeLine();                // SV5
+                    if (lines > 0) soundManager.play(SoundEffect::LineClear, lines);
+                    score += calculateScore(lines);
+                    totalLines += lines;
+                    if (lines > 0 && speed > 150) {          // SV5: chỉ giảm khi có xóa hàng và chưa chạm tốc độ tối đa
+                        speed -= 50 * lines;
+                        if (speed < 150) speed = 150;        // SV5: giới hạn tốc độ tối đa
+                    }
+                    spawn(nextIdx);          // khối đã hiển thị chính là khối rơi tiếp
+                    nextIdx = rand() % 7;    // random khối kế tiếp mới
+                    gameOver = !canSpawnCurrentBlock();
+                    if (gameOver) soundManager.play(SoundEffect::GameOver);
                 }
-                else if (c == 'r' || c == 'R') {
-                    isPaused = false;
-                }
-                else if (c == 'q' || c == 'Q') {
-                    shouldExit = true;
-                }
-                else if (!isPaused) {
-                    if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
-                    if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
-                    if ((c == 'x' || c == 'X' || c == 's' || c == 'S') && canMove(0, 1)) y++;
-                    if (c == 'w' || c == 'W') rotateBlock(soundManager); // SV4: W = xoay
-                }
+                timer = 0;
             }
-        }
 
-        if (shouldExit) break;
-
-        if (!isPaused && timer >= speed) {
-            if (canMove(0, 1)) y++;
-            else {
+            if (!gameOver) {
+                ghostY = getGhostY();                        // tính bóng khi board chưa chứa khối đang rơi
                 block2Board();
-                soundManager.play(SoundEffect::Lock);
-                int lines = removeLine();                // SV5
-                if (lines > 0) soundManager.play(SoundEffect::LineClear, lines);
-                score += calculateScore(lines);
-                totalLines += lines;
-                if (lines > 0 && speed > 150) {          // SV5: chỉ giảm khi có xóa hàng và chưa chạm tốc độ tối đa
-                    speed -= 50 * lines;
-                    if (speed < 150) speed = 150;        // SV5: giới hạn tốc độ tối đa
-                }
-                spawn(nextIdx);          // khối đã hiển thị chính là khối rơi tiếp
-                nextIdx = rand() % 7;    // random khối kế tiếp mới
-                gameOver = !canSpawnCurrentBlock();
-                if (gameOver) soundManager.play(SoundEffect::GameOver);
+            } else {
+                ghostY = -1;                                 // game over thì không vẽ bóng
             }
-            timer = 0;
+            draw(speed, gameOver, ghostY);
+            Sleep(50);
+            if (!isPaused) timer += 50;
         }
 
-        if (!gameOver) {
-            ghostY = getGhostY();                        // tính bóng khi board chưa chứa khối đang rơi
-            block2Board();
-        } else {
-            ghostY = -1;                                 // game over thì không vẽ bóng
+        if (gameOver && !shouldExit) {
+            int c;
+            do {
+                c = getch();
+            } while (c != 'n' && c != 'N' && c != 13 && c != 'q' && c != 'Q');
+            if (c == 'q' || c == 'Q') shouldExit = true;
         }
-        draw(speed, gameOver, ghostY);
-        Sleep(50);
-        if (!isPaused) timer += 50;
-    }
-
-    if (gameOver) {
-        int c;
-        do {
-            c = getch();
-        } while (c != 'q' && c != 'Q');
-    }
+    } while (!shouldExit);
 
     delete curBlock;
     curBlock = nullptr;
