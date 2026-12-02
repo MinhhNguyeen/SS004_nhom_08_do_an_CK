@@ -468,7 +468,25 @@ void restoreConsole() {
     GetConsoleCursorInfo(hOut, &cursorInfo);
     cursorInfo.bVisible = TRUE;
     SetConsoleCursorInfo(hOut, &cursorInfo);
-    cout << "\033[?25h";
+    cout << "\033[0m\033[?25h";
+}
+
+const char* getBlockColor(char cell) {
+    switch (cell) {
+        case 'I': return "\033[96m";       // Xanh lo
+        case 'O': return "\033[93m";       // Vang
+        case 'T': return "\033[95m";       // Tim
+        case 'S': return "\033[92m";       // Xanh la
+        case 'Z': return "\033[91m";       // Do
+        case 'J': return "\033[94m";       // Xanh duong
+        case 'L': return "\033[38;5;208m"; // Cam
+        default:  return "\033[97m";
+    }
+}
+
+string formatBlockCell(char cell) {
+    if (cell == ' ') return "  ";
+    return string(getBlockColor(cell)) + "[]" + "\033[0m";
 }
 
 void resetCursor() {
@@ -480,7 +498,7 @@ void resetCursor() {
 void draw(int dropInterval, bool gameOver = false, int ghostY = -1) {
     resetCursor();
     string frame = "";
-    frame.reserve(1400);
+    frame.reserve(4096);
     string panel[H] = {};
     panel[1] = "TETRIS";
     panel[3] = "Diem: " + to_string(score);
@@ -504,26 +522,27 @@ void draw(int dropInterval, bool gameOver = false, int ghostY = -1) {
     for (int i = 0; i < 4; i++) {
         string line = "";
         for (int j = 0; j < 4; j++)
-            line += (preview->getCell(i, j) == ' ') ? "  " : "[]";
+            line += formatBlockCell(preview->getCell(i, j));
         panel[14 + i] = line;
     }
     delete preview;
 
+    const char* borderColor = "\033[97m";
     for (int i = 0; i < H; i++) {
         for (int j = 0; j < W; j++) {
-            if (i == H - 1 && j == 0)          frame += " \xE2\x96\x9D";             //  ▝ (góc dưới trái khít viền)
-            else if (i == H - 1 && j == W - 1) frame += "\xE2\x96\x98 ";             // ▘  (góc dưới phải khít viền)
-            else if (i == H - 1)               frame += "\xE2\x96\x80\xE2\x96\x80"; // ▀▀ (viền đáy nằm sát mép trên)
-            else if (j == 0)                   frame += " \xE2\x96\x90";             //  ▐ (viền trái sát mép trong)
-            else if (j == W - 1)               frame += "\xE2\x96\x8C ";             // ▌  (viền phải sát mép trong)
+            if (i == H - 1 && j == 0)          frame += string(borderColor) + " \xE2\x96\x9D\033[0m";             //  ▝ (góc dưới trái khít viền)
+            else if (i == H - 1 && j == W - 1) frame += string(borderColor) + "\xE2\x96\x98 \033[0m";             // ▘  (góc dưới phải khít viền)
+            else if (i == H - 1)               frame += string(borderColor) + "\xE2\x96\x80\xE2\x96\x80\033[0m"; // ▀▀ (viền đáy nằm sát mép trên)
+            else if (j == 0)                   frame += string(borderColor) + " \xE2\x96\x90\033[0m";             //  ▐ (viền trái sát mép trong)
+            else if (j == W - 1)               frame += string(borderColor) + "\xE2\x96\x8C \033[0m";             // ▌  (viền phải sát mép trong)
             else if (board[i][j] == ' ') {
                 // Ô trống: nếu thuộc bóng thì vẽ ░░, ngược lại để trống
                 if (ghostY >= 0 && isGhostCell(i, j, ghostY))
-                    frame += "\xE2\x96\x91\xE2\x96\x91";                             // ░░ (bóng của khối)
+                    frame += "\033[90m\xE2\x96\x91\xE2\x96\x91\033[0m";               // ░░ (bóng của khối)
                 else
                     frame += "  ";
             }
-            else                               frame += "[]";
+            else                               frame += formatBlockCell(board[i][j]);
         }
         frame += "    | " + panel[i];
         if (i < H - 1) frame += "\n";
