@@ -2,8 +2,14 @@
 #include <iostream>
 #include <conio.h>
 #include <windows.h>
+#include <mmsystem.h>
 #include <ctime>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
 #include <string>
+#include <vector>
+#include <utility>
 #include <condition_variable>
 #include <mutex>
 #include <queue>
@@ -34,7 +40,20 @@ struct SoundRequest {
 
 class SoundManager {
 public:
-    SoundManager() : worker(&SoundManager::run, this) {}
+    SoundManager() {
+        winmmModule = LoadLibraryA("winmm.dll");
+        if (winmmModule) {
+            playSoundFn = reinterpret_cast<PlaySoundFn>(GetProcAddress(winmmModule, "PlaySoundA"));
+        }
+
+        rotateWav = buildToneWav({ { 880.0, 65 } });
+        lockWav = buildToneWav({ { 330.0, 80 } });
+        lineClearWav = buildToneWav({ { 587.0, 70 }, { 880.0, 100 } });
+        multiLineClearWav = buildToneWav({ { 587.0, 65 }, { 784.0, 65 }, { 1046.0, 130 } });
+        gameOverWav = buildToneWav({ { 440.0, 140 }, { 349.0, 140 }, { 262.0, 260 } });
+
+        worker = std::thread(&SoundManager::run, this);
+    }
 
     ~SoundManager() {
         {
@@ -43,6 +62,13 @@ public:
         }
         wake.notify_one();
         if (worker.joinable()) worker.join();
+        if (playSoundFn) {
+            playSoundFn(nullptr, nullptr, 0);
+        }
+        if (winmmModule) {
+            FreeLibrary(winmmModule);
+            winmmModule = nullptr;
+        }
     }
 
     void play(SoundEffect effect, int lines = 0) {
@@ -57,6 +83,69 @@ public:
     }
 
 private:
+    using PlaySoundFn = BOOL(WINAPI*)(LPCSTR, HMODULE, DWORD);
+
+    static std::vector<uint8_t> buildToneWav(const std::vector<std::pair<double, int>>& notes) {
+        const uint32_t sampleRate = 44100;
+        const uint16_t numChannels = 1;
+        const uint16_t bitsPerSample = 16;
+        const double pi = 3.14159265358979323846;
+
+        std::vector<int16_t> pcm;
+        for (const auto& note : notes) {
+            double freq = note.first;
+            int durMs = note.second;
+            int totalSamples = static_cast<int>(sampleRate * durMs / 1000);
+            int fadeInSamples = static_cast<int>(sampleRate * 5 / 1000);
+            int fadeOutSamples = static_cast<int>(sampleRate * 15 / 1000);
+
+            for (int i = 0; i < totalSamples; i++) {
+                double t = static_cast<double>(i) / sampleRate;
+                double env = 1.0;
+                if (fadeInSamples > 0 && i < fadeInSamples) {
+                    env = static_cast<double>(i) / fadeInSamples;
+                } else if (fadeOutSamples > 0 && i >= totalSamples - fadeOutSamples) {
+                    env = static_cast<double>(totalSamples - i) / fadeOutSamples;
+                }
+                double wave = 0.8 * std::sin(2.0 * pi * freq * t)
+                            + 0.2 * std::sin(4.0 * pi * freq * t);
+                double sample = wave * env * 11500.0;
+                pcm.push_back(static_cast<int16_t>(sample));
+            }
+        }
+
+        uint32_t dataSize = static_cast<uint32_t>(pcm.size() * sizeof(int16_t));
+        uint32_t chunkSize = 36 + dataSize;
+        uint32_t byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+        uint16_t blockAlign = numChannels * (bitsPerSample / 8);
+
+        std::vector<uint8_t> wav(44 + dataSize);
+        auto writeU32 = [&](size_t offset, uint32_t val) {
+            std::memcpy(&wav[offset], &val, 4);
+        };
+        auto writeU16 = [&](size_t offset, uint16_t val) {
+            std::memcpy(&wav[offset], &val, 2);
+        };
+
+        std::memcpy(&wav[0], "RIFF", 4);
+        writeU32(4, chunkSize);
+        std::memcpy(&wav[8], "WAVE", 4);
+        std::memcpy(&wav[12], "fmt ", 4);
+        writeU32(16, 16);
+        writeU16(20, 1);
+        writeU16(22, numChannels);
+        writeU32(24, sampleRate);
+        writeU32(28, byteRate);
+        writeU16(32, blockAlign);
+        writeU16(34, bitsPerSample);
+        std::memcpy(&wav[36], "data", 4);
+        writeU32(40, dataSize);
+        if (dataSize > 0) {
+            std::memcpy(&wav[44], pcm.data(), dataSize);
+        }
+        return wav;
+    }
+
     void run() {
         while (true) {
             SoundRequest request;
@@ -71,18 +160,20 @@ private:
 
             switch (request.effect) {
                 case SoundEffect::Rotate:
-                    beepChecked(950, 150);
+                    playWavOrBeep(rotateWav, 880, 65);
                     break;
                 case SoundEffect::Lock:
-                    beepChecked(420, 160);
+                    playWavOrBeep(lockWav, 330, 80);
                     break;
                 case SoundEffect::LineClear:
-                    beepChecked(750, 160);
-                    if (request.lines > 1) beepChecked(1100, 200);
+                    if (request.lines > 1) {
+                        playWavOrBeep(multiLineClearWav, 1046, 150);
+                    } else {
+                        playWavOrBeep(lineClearWav, 700, 100);
+                    }
                     break;
                 case SoundEffect::GameOver:
-                    beepChecked(500, 180);
-                    beepChecked(280, 260);
+                    playWavOrBeep(gameOverWav, 350, 220);
                     break;
             }
 
@@ -93,12 +184,29 @@ private:
         }
     }
 
+    void playWavOrBeep(const std::vector<uint8_t>& wav, DWORD fallbackFreq, DWORD fallbackDur) {
+        if (playSoundFn && !wav.empty()) {
+            if (playSoundFn(reinterpret_cast<LPCSTR>(wav.data()), nullptr, SND_MEMORY | SND_SYNC)) {
+                return;
+            }
+        }
+        beepChecked(fallbackFreq, fallbackDur);
+    }
+
     void beepChecked(DWORD freq, DWORD dur) {
         if (!Beep(freq, dur) && !beepErrorReported) {
             beepErrorReported = true;
-            OutputDebugStringA("Tetris: Beep() failed; sound effects may be unavailable.\n");
+            OutputDebugStringA("Tetris: Sound playback failed; sound effects may be unavailable.\n");
         }
     }
+
+    HMODULE winmmModule = nullptr;
+    PlaySoundFn playSoundFn = nullptr;
+    std::vector<uint8_t> rotateWav;
+    std::vector<uint8_t> lockWav;
+    std::vector<uint8_t> lineClearWav;
+    std::vector<uint8_t> multiLineClearWav;
+    std::vector<uint8_t> gameOverWav;
 
     std::mutex mutex;
     std::condition_variable wake;
