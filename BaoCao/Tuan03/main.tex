@@ -1,0 +1,1316 @@
+% ============================================================
+%  BÁO CÁO ĐỒ ÁN MÔN HỌC SS004.R11 – GAME TETRIS
+%  Biên dịch bằng XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX)
+% ============================================================
+\documentclass[a4paper]{article}
+\usepackage[fontsize=13pt]{scrextend} % Cỡ chữ nội dung chuẩn 13pt
+
+% --- Font chữ (Biên dịch bằng XeLaTeX) ---
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+
+% --- Căn lề chuẩn khóa luận/tiểu luận ---
+\usepackage[a4paper, left=3cm, right=2cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+% --- Các gói hỗ trợ ---
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs, tabularx, array, multirow}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% --- Giãn dòng & Đoạn văn ---
+\usepackage{setspace}
+\setstretch{1.3} % Chuẩn 1.5 lines của Word (đổi lại 1.5 nếu muốn thưa hơn)
+\usepackage{indentfirst}
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt, topsep=3pt, parsep=0pt}
+
+% --- Tự động cỡ chữ 11pt cho toàn bộ bảng tabularx ---
+\renewcommand{\arraystretch}{1.25}
+\AtBeginEnvironment{tabularx}{\linespread{1.1}\fontsize{11pt}{13.2pt}\selectfont}
+
+% --- Header & Footer ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+
+% --- Việt hóa & Định dạng Chú thích (Caption) ---
+\usepackage{caption}
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+\captionsetup{
+  font={normalsize,bf}, % Cỡ 13pt, in đậm toàn bộ
+  labelfont=bf,
+  justification=centering,
+  singlelinecheck=false,
+  labelsep=colon
+}
+\captionsetup[table]{skip=6pt, labelsep=period}
+\captionsetup[figure]{position=bottom, skip=6pt}
+\newcommand{\nguon}[1]{\par\vspace{3pt}\noindent\hfill\textit{\small Nguồn: #1}}
+
+% --- Màu sắc ---
+\definecolor{uitblue}{HTML}{1F4E79}
+\definecolor{headfill}{HTML}{DCE6F1}
+\definecolor{todored}{HTML}{C00000}
+
+% --- Định dạng Tiêu đề các cấp ---
+\usepackage{titlesec}
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+
+% Cấp 1 - Chương: 14pt, đậm, IN HOA (đổi \raggedright thành \centering nếu muốn căn giữa)
+\titleformat{\section}[block]
+  {\raggedright\fontsize{14pt}{21pt}\selectfont\bfseries\color{black}}
+  {CHƯƠNG \thesection.\ }{0pt}{\MakeUppercase}
+\titlespacing{\section}{0pt}{6pt}{12pt}
+
+\titleformat{name=\section, numberless}[block]
+  {\centering\fontsize{14pt}{21pt}\selectfont\bfseries\color{black}}
+  {}{0pt}{\MakeUppercase}
+
+% Cấp 2 - Tiểu mục 1.1: 13pt, đậm, căn trái
+\titleformat{\subsection}[block]
+  {\raggedright\fontsize{13pt}{19.5pt}\selectfont\bfseries\color{black}}
+  {\thesubsection.\ }{0pt}{}
+\titlespacing{\subsection}{0pt}{6pt}{0pt}
+
+% Cấp 3 - Tiểu mục 1.1.1: 13pt, đậm + nghiêng, căn trái
+\titleformat{\subsubsection}[block]
+  {\raggedright\fontsize{13pt}{19.5pt}\selectfont\bfseries\itshape\color{black}}
+  {\thesubsubsection.\ }{0pt}{}
+\titlespacing{\subsubsection}{0pt}{0pt}{0pt}
+
+% Cấp 4 - Tiểu mục 1.1.1.1: 13pt, chữ thường, căn trái
+\titleformat{\paragraph}[block]
+  {\raggedright\fontsize{13pt}{19.5pt}\selectfont\normalfont}
+  {\theparagraph.\ }{0pt}{}
+\titlespacing{\paragraph}{0pt}{0pt}{0pt}
+
+% --- Mục lục ---
+\usepackage[titles]{tocloft}
+\renewcommand{\cftsecpresnum}{CHƯƠNG }
+\renewcommand{\cftsecaftersnum}{.}
+\cftsetindents{section}{0em}{6.2em}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecaftersnum}{.}
+\cftsetindents{subsection}{1.5em}{2.6em}
+
+% --- Macro tiện ích ---
+\newcommand{\todo}[1]{\textcolor{todored}{[#1]}}
+\newcommand{\hl}[1]{\cellcolor{headfill}\textbf{#1}}
+\newcommand{\chuky}[1]{\IfFileExists{#1}{\includegraphics[height=1.1cm]{#1}}{\rule{0pt}{1.1cm}}}
+\newcommand{\minhchung}[3]{%
+  \IfFileExists{#1}{\begin{figure}[H]\centering
+  \includegraphics[width=#2\linewidth]{#1}\caption{#3}\end{figure}}{}}
+
+% --- Liên kết (nên nạp cuối cùng trong preamble) ---
+\usepackage[colorlinks=true, linkcolor=black, urlcolor=blue!60!black]{hyperref}
+% ============================================================
+%  THÔNG TIN NHÓM – CHỈ CẦN SỬA Ở ĐÂY
+% ============================================================
+\newcommand{\tennhom}{{Nhom08}}
+\newcommand{\gvien}{{ThS. Nguyễn Văn Toàn}}
+\newcommand{\ngaylap}{{11/11/2026}}
+
+% 5 thành viên – KHÔNG có trưởng nhóm, thứ tự chỉ để đánh số
+\newcommand{\tvA}{{Lưu Chí Bảo}} \newcommand{\mssvA}{{25520137}} \newcommand{\mailA}{{25520137}@gm.uit.edu.vn}
+\newcommand{\tvB}{{Nguyễn Thành Đạt}} \newcommand{\mssvB}{{25520288}} \newcommand{\mailB}{{25520288}@gm.uit.edu.vn}
+\newcommand{\tvC}{{Nguyễn Thế Minh}} \newcommand{\mssvC}{{25521124}} \newcommand{\mailC}{{25521124}@gm.uit.edu.vn}
+\newcommand{\tvD}{{Trương Công Lĩnh}} \newcommand{\mssvD}{{25521011}} \newcommand{\mailD}{{25521011}@gm.uit.edu.vn}
+\newcommand{\tvE}{{Đinh Mạc Khải Nam}} \newcommand{\mssvE}{{25521152}} \newcommand{\mailE}{{25521152}@gm.uit.edu.vn}
+
+% ============================================================
+%  MÀU & HÌNH TETRIS (vẽ bằng TikZ)
+% ============================================================
+\definecolor{tI}{HTML}{00BCD4} \definecolor{tO}{HTML}{FFC107}
+\definecolor{tT}{HTML}{9C27B0} \definecolor{tS}{HTML}{4CAF50}
+\definecolor{tZ}{HTML}{F44336} \definecolor{tJ}{HTML}{2962FF}
+\definecolor{tL}{HTML}{FF9800}
+
+% \tetro{x/y,x/y,...}{màu}{cỡ ô}
+\newcommand{\tetro}[3]{\foreach \x/\y in {#1}{%
+  \fill[#2,draw=black!55,line width=0.3pt] (\x*#3,\y*#3) rectangle ++(#3,#3);}}
+
+\begin{document}
+
+% ============================================================
+%  TRANG BÌA
+% ============================================================
+\begin{titlepage}
+\centering
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2.6pt] ([shift={(1.3cm,1.3cm)}]current page.south west)
+        rectangle ([shift={(-1.3cm,-1.3cm)}]current page.north east);
+  \draw[line width=0.7pt] ([shift={(1.5cm,1.5cm)}]current page.south west)
+        rectangle ([shift={(-1.5cm,-1.5cm)}]current page.north east);
+\end{tikzpicture}
+\centering
+\vspace*{0.3cm}
+{\large\bfseries ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH}\\[4pt]
+{\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN}\\[1.2cm]
+
+% Logo: upload file logo-uit.png lên Overleaf
+\IfFileExists{logo-uit.png}{\includegraphics[width=4.6cm]{logo-uit.png}}%
+  {\fbox{\parbox[c][3.4cm][c]{4.2cm}{\centering\todo{Chèn logo UIT\\(logo-uit.png)}}}}\\[1.4cm]
+
+{\Large\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC}\\[0.5cm]
+{\large Môn học: SS004 – Lớp: R11}\\[0.9cm]
+{\fontsize{26}{30}\selectfont\bfseries\color{uitblue} GAME TETRIS}\\[0.4cm]
+{\large\itshape Xây dựng game Tetris bằng C++ (chạy trên console)}\\
+{\normalsize Hợp đồng nhóm – Các link công cụ – Giới thiệu và hướng dẫn chơi game}\\[1.1cm]
+
+\begin{flushleft}
+\linespread{1.3}\selectfont
+\renewcommand{\arraystretch}{1}
+\hspace{1.3cm}\begin{tabular}{@{}l l l@{}}
+\textbf{Nhóm:}               & \multicolumn{2}{l}{\tennhom}\\[8pt]
+\textbf{Giảng viên:}         & \multicolumn{2}{l}{\gvien}\\[8pt]
+\textbf{Sinh viên thực hiện:}& \tvA & -- \mssvA\\
+                             & \tvB & -- \mssvB\\
+                             & \tvC & -- \mssvC\\
+                             & \tvD & -- \mssvD\\
+                             & \tvE & -- \mssvE\\[8pt]
+
+\end{tabular}
+\end{flushleft}
+\vfill
+{\bfseries TP. HỒ CHÍ MINH, THÁNG 11 NĂM 2026}
+\thispagestyle{empty}
+\end{titlepage}
+\clearpage
+\pagenumbering{gobble}
+\renewcommand{\contentsname}{MỤC LỤC}
+
+\tableofcontents
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\newpage
+
+% ============================================================
+%  PHẦN 1 – HỢP ĐỒNG NHÓM
+% ============================================================
+\section{HỢP ĐỒNG NHÓM}
+\subsection{Thông tin chung}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{4.3cm}|X|}
+\hline
+\textbf{Tên môn học} & Kỹ năng nghề nghiệp (SS004.R11) \\ \hline
+\textbf{Giảng viên hướng dẫn} & ThS. Nguyễn Văn Toàn \\ \hline
+\textbf{Tên nhóm} & Nhom08 \\ \hline
+\textbf{Đề tài đồ án} & Xây dựng game Tetris bằng C++ (chạy trên console) \\ \hline
+\textbf{Ngày lập hợp đồng} & 11/11/2026 \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Thông tin chung của hợp đồng nhóm}
+\label{tab:thongtin}
+\end{table}
+
+\subsection{Thành viên nhóm}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{1.2cm}|X|>{\centering\arraybackslash}p{2.8cm}|X|}
+\hline
+\textbf{STT} & \multicolumn{1}{c|}{\textbf{Họ và tên}} & \textbf{MSSV} & \multicolumn{1}{c|}{\textbf{Email}} \\ \hline
+1 & Lưu Chí Bảo & 25520137 & \texttt{25520137@gm.uit.edu.vn} \\ \hline
+2 & Nguyễn Thành Đạt & 25520288 & \texttt{25520288@gm.uit.edu.vn} \\ \hline
+3 & Nguyễn Thế Minh & 25521124 & \texttt{25521124@gm.uit.edu.vn} \\ \hline
+4 & Trương Công Lĩnh & 25521011 & \texttt{25521011@gm.uit.edu.vn} \\ \hline
+5 & Đinh Mạc Khải Nam & 25521152 & \texttt{25521152@gm.uit.edu.vn} \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Danh sách thành viên}
+\label{tab:thanhvien}
+\end{table}
+
+\subsection{Mục tiêu và nguyên tắc chung}
+\textbf{Mục tiêu:} Cả nhóm cam kết hoàn thành game Tetris đúng yêu cầu của môn học và đúng hạn. Nhóm bám sát khung mã và video hướng dẫn của giảng viên (mảng \texttt{board}, mảng \texttt{blocks} 4$\times$4, các hàm \texttt{canMove}, \texttt{block2Board}, \texttt{boardDelBlock}, \texttt{removeLine}\ldots) rồi mới mở rộng thêm chức năng ở Mục~\ref{sec:chucnang}. Mỗi thành viên đều viết mã thật và hiểu rõ phần mình làm.
+
+\textbf{Nguyên tắc bình đẳng:}
+\begin{itemize}
+
+  \item Khối lượng công việc chia đều: mỗi người một mô-đun cốt lõi, một chức năng mở rộng, một phần báo cáo và một lượt review chéo (Bảng~\ref{tab:phancong}).
+  \item Các việc ``đầu mối'' như ghi biên bản họp, nộp bài trên website môn học được \emph{luân phiên} theo Bảng~\ref{tab:luanphien}; người đảm nhận chỉ thực hiện thao tác, không có thêm quyền quyết định.
+\end{itemize}
+
+\subsection{Phân công công việc}
+Cách chia dựa trên các thành phần của game mà giảng viên liệt kê trong video (bảng chơi, khối gạch, di chuyển, rơi tự động, va chạm, xóa dòng, sinh khối mới, game over, hiển thị console).
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\linewidth}{|c|>{\hsize=0.9\hsize\raggedright\arraybackslash}X|>{\hsize=1.1\hsize\raggedright\arraybackslash}X|>{\hsize=1.05\hsize\raggedright\arraybackslash}X|>{\hsize=0.95\hsize\raggedright\arraybackslash}X|c|}
+\hline
+\textbf{TV} &
+\centering\arraybackslash\textbf{Phần báo cáo (Tuần 1)} &
+\centering\arraybackslash\textbf{Tuần 2} &
+\centering\arraybackslash\textbf{Tuần 3} &
+\centering\arraybackslash\textbf{Phần báo cáo (Tuần 3)} &
+\textbf{Thành viên} \\ \hline
+1 & Mục~3.1: Giới thiệu chung về trò chơi Tetris & Viết lại giao diện chỗ viền và block sao cho vuông vức. Tạo bảng & Chuyển sang hướng đối tượng. Thêm màu & Đánh giá việc thực hiện hợp đồng nhóm & Bảo \\ \hline
+2 & Mục~1: Hợp đồng nhóm & Viết hàm \texttt{removeLine}. Đưa báo cao lên Github & Hiệu ứng âm thanh & Mô tả quá trình làm việc nhóm & Đạt \\ \hline
+3 & Mục~3.3: Các chức năng chính & Đưa CTDL cơ bản lên Git & Bảng console kế bên game hiển thị điểm và nút dừng, tiếp tục, thoát. Đưa slide lên Github & Đánh giá việc thực hiện hợp đồng nhóm & Minh \\ \hline
+4 & Mục~3.2: Cách chơi & Nghiên cứu viết code xoay block & Bóng của khối khi chưa rơi xuống & Các kỹ năng mà nhóm đã áp dụng trong đồ án & Lĩnh \\ \hline
+5 & Mục~2: link công cụ; hình minh họa & Viết code một lần \texttt{removeLine} thì tốc độ rơi nhanh hơn & Khối kế tiếp hiện trong console & Tài liệu kỹ thuật của trò chơi & Nam \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Phân công công việc (mỗi người đều có 4 phần việc tương đương)}
+\label{tab:phancong}
+\end{table}
+
+\begin{table}[H]
+\centering
+
+\begin{tabularx}{\linewidth}{|p{4.8cm}|X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Việc điều phối}} & \multicolumn{1}{c|}{\textbf{Cách luân phiên}} \\ \hline
+Người nộp link Overleaf & Nguyễn Thành Đạt; hai người khác xác nhận đã nộp thành công \\ \hline
+Người ghi biên bản họp & Lần lượt Đạt $\to$ Nam $\to$ Bảo $\to$ Lĩnh $\to$ Minh \\ \hline
+Người ghép và rà lỗi cuối báo cáo & Mỗi người tự cập nhật mục của mình trên Overleaf, người khác góp ý nếu có sai sót \\ \hline
+Người duyệt Pull Request & Các thành viên trong nhóm \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Các việc điều phối được luân phiên}
+\label{tab:luanphien}
+\end{table}
+
+
+\subsection{Giao tiếp và họp nhóm}
+\begin{itemize}
+  \item Trao đổi hằng ngày qua Slack; tin nhắn liên quan đến phần việc của mình phải được trả lời trong vòng 24 giờ.
+  \item Mỗi công việc là một thẻ Trello, ghi rõ người phụ trách, người review và hạn hoàn thành.
+  \item Hạn nội bộ sớm hơn hạn nộp ít nhất 24 giờ (trước 22:00 ngày 11/11/2026) để còn thời gian ghép và kiểm tra.
+  \item Góp ý nhắm vào nội dung công việc, không công kích cá nhân; mọi ý kiến đều được lắng nghe.
+\end{itemize}
+
+\subsection{Quy tắc ra quyết định}
+\begin{itemize}
+  \item Quyết định thông thường (nội dung, cách trình bày, thứ tự việc, đổi người làm một đầu việc): cần ít nhất \textbf{3/5} thành viên đồng ý.
+  \item Quyết định quan trọng (sửa hợp đồng, đổi đề tài hoặc cách chia mô-đun, điều chỉnh tỉ lệ đóng góp): cần ít nhất \textbf{4/5} thành viên đồng ý.
+  \item Biểu quyết trong một thread riêng trên Slack, thời hạn 24 giờ; thành viên không phản hồi trong thời hạn không được tính là đồng ý.
+  \item Thành viên thuộc ý kiến thiểu số được ghi ý kiến vào biên bản; sau khi quyết định được thông qua, cả nhóm cùng thực hiện.
+\end{itemize}
+
+\subsection{Quy tắc sử dụng Git}
+\begin{itemize}
+  \item Không đẩy trực tiếp lên nhánh \texttt{main}; mỗi người làm trên nhánh riêng và gộp qua Pull Request, do người khác review.
+  \item Commit nhỏ, mỗi commit một việc, thông điệp rõ nghĩa (ví dụ: \texttt{Add T block}).
+  \item Mục tiêu tối thiểu của nhóm: 50 commit, 5--6 nhánh, và ít nhất 3 lần tự giải quyết xung đột (conflict) khi gộp mã.
+  \item Mỗi thành viên đều có commit trên repository; không ai làm hộ toàn bộ phần của người khác.
+\end{itemize}
+
+\subsection{Tiêu chí đánh giá}
+Cuối mỗi giai đoạn, các thành viên chấm cho nhau theo bốn tiêu chí dưới đây; điểm tổng hợp là căn cứ tính tỉ lệ đóng góp ở Mục~\ref{sec:tile}.
+
+\begin{table}[H]
+\centering
+
+\begin{tabularx}{\linewidth}{|p{2.3cm}|X|X|X|X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Tiêu chí}} & \multicolumn{1}{c|}{\textbf{Xuất sắc (90--100)}} & \multicolumn{1}{c|}{\textbf{Tốt (70--89)}} & \multicolumn{1}{c|}{\textbf{Trung bình (50--69)}} & \multicolumn{1}{c|}{\textbf{Kém ($<$ 50)}} \\ \hline
+\textbf{Tiến độ} (30\%) & Xong $\ge$ 90\% việc được giao, đúng hoặc trước hạn nội bộ. & Xong 75--89\%; trễ hạn nhiều nhất 1 lần. & Xong 50--74\%; trễ 2--3 lần nhưng có báo trước. & Xong $<$ 50\% hoặc thường xuyên trễ mà không báo. \\ \hline
+\textbf{Chất lượng} (30\%) & Đúng yêu cầu; mã chạy ổn, báo cáo ít lỗi; commit rõ ràng. & Khá tốt; có vài lỗi nhỏ, sửa ngay sau review. & Đạt mức cơ bản; phải sửa nhiều lần sau review. & Sai sót nghiêm trọng, mã không chạy hoặc làm qua loa. \\ \hline
+\textbf{Chuyên cần} (20\%) & Tham gia 100\% các cuộc trao đổi. & Tham gia từ 80\% các cuộc trao đổi trở lên. & Tham gia 60--79\% các trao đổi; vắng có lý do. & Rất ít hoặc Dường như không trao đổi. \\ \hline
+\textbf{Hợp tác} (20\%) & Chủ động hỗ trợ, review PR đúng hạn, phản hồi Slack dưới 4 giờ. & Hợp tác tốt, phản hồi Slack trong 4--12 giờ. & Ít góp ý, review chậm, phản hồi Slack 12--24 giờ. & Gây mâu thuẫn hoặc không phản hồi quá 24 giờ. \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Bảng tiêu chí đánh giá thành viên}
+\label{tab:tieuchi}
+\end{table}
+
+\subsection{Tỉ lệ đóng góp}\label{sec:tile}
+Vai trò ngang nhau nên tỉ lệ đóng góp mặc định là \textbf{20\% cho mỗi thành viên}. Chỉ khi có bằng chứng (lịch sử commit, thẻ Trello, biên bản họp) và được ít nhất 4/5 thành viên đồng ý, nhóm mới điều chỉnh tỉ lệ theo công thức:
+\begin{gather*}
+\text{Điểm}_i = 0{,}3\cdot\text{Tiến độ}_i + 0{,}3\cdot\text{Chất lượng}_i + 0{,}2\cdot\text{Chuyên cần}_i + 0{,}2\cdot\text{Hợp tác}_i, \\[6pt]
+\text{Tỉ lệ}_i = \frac{\text{Điểm}_i}{\sum_{j=1}^{5}\text{Điểm}_j}\times 100\%.
+\end{gather*}
+
+\begin{table}[H]
+\centering
+
+\begin{tabularx}{\linewidth}{|c|X|c|c|}
+\hline
+\textbf{STT} & \multicolumn{1}{c|}{\textbf{Họ và tên}} & \textbf{Tỉ lệ mặc định} & \textbf{Tỉ lệ sau đánh giá} \\ \hline
+1 & \tvA & 20\% & 21\% \\ \hline
+2 & \tvB & 20\% & 20\% \\ \hline
+3 & \tvC & 20\% & 21\% \\ \hline
+4 & \tvD & 20\% & 19\% \\ \hline
+5 & \tvE & 20\% & 19\% \\ \hline
+\multicolumn{2}{|c|}{\textbf{Tổng}} & \textbf{100\%} & \textbf{100\%} \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Tỉ lệ đóng góp của các thành viên}
+\label{tab:tiledonggop}
+\end{table}
+
+\subsection{Xử lý khi vi phạm}
+\begin{table}[H]
+\centering
+
+\begin{tabularx}{\linewidth}{|c|X|X|}
+\hline
+\textbf{Mức} & \multicolumn{1}{c|}{\textbf{Hành vi}} & \multicolumn{1}{c|}{\textbf{Cách xử lý}} \\ \hline
+1 & Trễ hạn nội bộ lần đầu (dưới 24 giờ); không phản hồi trong thời hạn. & Nhắc nhở trên Slack; thành viên bổ sung trong 24 giờ. \\ \hline
+2 & Trễ hạn lần hai; phần việc chưa đạt sau một lần sửa. & Họp nhóm, biểu quyết (3/5) để có người hỗ trợ hoặc chuyển việc; ghi vào biên bản. \\ \hline
+3 & Bỏ việc; không có commit; đóng góp thấp rõ rệt; chép mã hoặc nội dung không ghi nguồn. & Điều chỉnh tỉ lệ đóng góp theo Mục~\ref{sec:tile}, báo giảng viên và ghi nhận trong đánh giá cuối. \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Các mức xử lý vi phạm}
+\label{tab:vipham}
+\end{table}
+Thành viên bị xem xét có quyền giải trình với nhóm trong vòng 24 giờ trước khi quyết định có hiệu lực. Mọi thay đổi trong hợp đồng phải được thông qua theo quy tắc ở Mục~1.6 và ghi thành phụ lục kèm ngày tháng.
+
+\subsection{Cam kết và chữ ký}
+Chúng tôi, các thành viên của nhóm, đã đọc, hiểu và cam kết thực hiện đầy đủ các nội dung trong hợp đồng này. Chữ ký của \textbf{cả 5 thành viên} là bản scan chữ ký tay hoặc chữ ký điện tử.
+
+\begin{table}[H]
+\centering
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{|c|>{\centering\arraybackslash}X|c|c|>{\centering\arraybackslash}m{3.5cm}|}
+\hline
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Ngày ký} & \textbf{Chữ ký} \\ \hline
+1 & \tvA & \mssvA & 11/11/2026 & \chuky{sig1.png} \\ \hline
+2 & \tvB & \mssvB & 11/11/2026 & \chuky{sig2.png} \\ \hline
+3 & \tvC & \mssvC & 11/11/2026 & \chuky{sig3.png} \\ \hline
+4 & \tvD & \mssvD & 11/11/2026 & \chuky{sig4.png} \\ \hline
+5 & \tvE & \mssvE & 11/11/2026 & \chuky{sig5.png} \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Chữ ký xác nhận của tất cả thành viên}
+\label{tab:chuky}
+\end{table}
+
+% ============================================================
+%  PHẦN 2 – LINK CÔNG CỤ
+% ============================================================
+\clearpage
+\section{CÁC LINK CÔNG CỤ NHÓM ĐÃ DÙNG}Nhóm dùng các công cụ dưới đây trong suốt quá trình làm việc; cả 5 thành viên đều đã được mời vào và có quyền như nhau.
+
+\begin{table}[H]
+\centering
+
+\begin{tabularx}{\linewidth}{|l|X|X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Công cụ}} & \multicolumn{1}{c|}{\textbf{Dùng để làm gì}} & \multicolumn{1}{c|}{\textbf{Link}} \\ \hline
+Git (GitHub) & Lưu và quản lý mã nguồn, chia nhánh, Pull Request & \href{https://github.com/MinhhNguyeen/SS004_nhom_08_do_an_CK}{github.com/\allowbreak MinhhNguyeen/\allowbreak SS004DoAnCK} \\ \hline
+Trello & Chia việc, theo dõi tiến độ từng thành viên & \href{https://trello.com/invite/b/6af84160c54fc0dafaafce3b/ATTI29c2d3e7597facc604c6370312c5b80052E181AA/dồ-an-cuối-kỳ-ss004}{Trello Board – SS004 Game Tetris} \\ \hline
+Slack & Trao đổi hằng ngày, thông báo họp, biểu quyết & \href{https://ss004r11.slack.com/archives/C0CH1U6903G}{SS004.R11.slack.com} \\ \hline
+Overleaf & Viết báo cáo bằng LaTeX chung cả nhóm & \href{https://www.overleaf.com/project/6af83e9e4f8b6aee6f0ea2c8/share\#5a734a4d15dd4ae4e4d5203e0dd4c16b979b7dc121b1d5cd}{Overleaf Project – Nhom08} \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Danh sách công cụ và đường dẫn}
+\label{tab:congcu}
+\end{table}
+
+Bảng~\ref{tab:congcu} tổng hợp các công cụ cốt lõi được nhóm thiết lập ngay từ tuần 1. Cụ thể vai trò và cách nhóm vận hành từng công cụ như sau:
+
+\subsection{Git và GitHub (Quản lý mã nguồn)}
+Khởi tạo kho lưu trữ (repository) chung cho đồ án game Tetris bằng C++ và cấp quyền cộng tác cho cả 5 thành viên.
+\begin{itemize}
+
+\item \textbf{Thiết lập ban đầu:} Tổ chức cấu trúc thư mục dự án, thiết lập nhánh chính (\texttt{main}) làm nhánh ổn định và thống nhất quy tắc đặt tên nhánh, thông điệp commit theo đúng quy định của nhóm.
+
+\item \textbf{Cách vận hành:} Mỗi chức năng được giao ở Bảng~\ref{tab:phancong} được phát triển trên một nhánh riêng để tránh xung đột mã. Khi hoàn thành, thành viên mở Pull Request (PR) để thành viên khác kiểm tra lỗi logic và chuẩn định dạng trước khi gộp vào nhánh chính.
+    \item \textbf{Link:} \href{https://github.com/MinhhNguyeen/SS004_nhom_08_do_an_CK}{github.com/\allowbreak MinhhNguyeen/\allowbreak SS004DoAnCK}
+    
+\end{itemize}
+
+\subsection{Trello (Quản lý công việc và tiến độ)}
+Nhóm tạo bảng quản lý công việc trên Trello nhằm nắm được khối lượng công việc và tiến độ của từng thành viên.
+\begin{itemize}
+
+    \item \textbf{Thiết lập ban đầu:} Chia nhỏ các nhiệm vụ cho từng thành viên ở các thẻ công việc (card), gắn rõ người phụ trách và tag Tuần.
+    \item \textbf{Cách vận hành:} Các thẻ được phân loại theo từng cột trạng thái (như \textit{To Do}, \textit{Doing}, \textit{Done}) giúp cả nhóm theo dõi sát tiến độ và kịp thời hỗ trợ khi có việc trễ hạn.
+    
+    \item \textbf{Link:} \href{https://trello.com/invite/b/6af84160c54fc0dafaafce3b/ATTI29c2d3e7597facc604c6370312c5b80052E181AA/dồ-an-cuối-kỳ-ss004}{Trello Board – SS004 Game Tetris} 
+\end{itemize}
+
+\subsection{Slack (Trao đổi và điều phối nhóm)}
+Thiết lập kênh trao đổi chung trên Slack làm kênh liên lạc chính thức trong suốt quá trình thực hiện đồ án.
+\begin{itemize}
+    \item \textbf{Thiết lập ban đầu:} Mời 5 thành viên và giảng viên vào kênh làm việc (\texttt{SS004.R11}), thống nhất thống nhất các quy định.
+    \item \textbf{Cách vận hành:} Sử dụng Slack để trao đổi, báo cáo khi gặp vấn đề, thông báo mỗi khi mở Pull Request cần duyệt, cũng biểu quyết thông qua các quyết định chung (theo nguyên tắc quá bán 3/5).
+
+    \item \textbf{Link:} \href{https://ss004r11.slack.com/archives/C0CH1U6903G}{SS004.11.slack.com}
+    
+\end{itemize}
+
+\subsection{Overleaf (Soạn thảo báo cáo LaTeX)}
+Khởi tạo dự án soạn thảo chung trên Overleaf để xây dựng báo cáo đồ án đồng bộ về hình thức và nội dung.
+\begin{itemize}
+    \item \textbf{Thiết lập ban đầu:} Thiết lập khung tài liệu LaTeX chuẩn, thống nhất định dạng bảng biểu, hình ảnh, cách trích dẫn tài liệu tham khảo.
+    \item \textbf{Cách vận hành:} Mỗi thành viên chủ động cập nhật phần nội dung mình phụ trách; các thành viên còn lại đọc chéo và góp ý. Trước khi nộp bài, người phụ trách nộp link gửi bài và hai thành viên khác kiểm tra.
+    \item \textbf{Link:} \href{https://www.overleaf.com/project/6af83e9e4f8b6aee6f0ea2c8/share#5a734a4d15dd4ae4e4d5203e0dd4c16b979b7dc121b1d5cd}{Overleaf Project – Nhom08}
+\end{itemize}
+
+
+
+% Ảnh minh chứng (tùy chọn): upload file rồi bỏ comment tên file tương ứng
+\minhchung{minhchung-git.png}{0.85}{Repository chỉ có mã khởi tạo của giảng viên}
+\minhchung{minhchung-trello.png}{0.85}{Bảng Trello của nhóm}
+\minhchung{minhchung-slack.png}{0.85}{Kênh Slack của nhóm}
+
+% ============================================================
+%  PHẦN 3 – GIỚI THIỆU & HƯỚNG DẪN CHƠI (2–10 trang)
+% ============================================================
+\clearpage
+\section{GIỚI THIỆU VÀ HƯỚNG DẪN CHƠI GAME TETRIS}
+Phần này dựa trên các phiên bản Tetris thông dụng đã có sẵn (như bản chơi trực tuyến mà giảng viên mở minh họa trong video); nhóm \emph{chưa lập trình} ở giai đoạn này. Mục đích là để cả nhóm hình dung rõ game của mình sẽ có những chức năng gì.
+
+\subsection{Giới thiệu chung về trò chơi Tetris}
+Tetris là trò chơi xếp hình mà ai cũng học được trong 30 giây nhưng rất khó rời tay: những khối gạch gồm bốn ô vuông rơi dần từ trên xuống, nhiệm vụ của bạn là xoay và đặt chúng sao cho lấp kín từng hàng ngang. Hàng nào đầy sẽ biến mất, nhường chỗ cho các khối tiếp theo. Chơi càng lâu, khối rơi càng nhanh và áp lực càng lớn.
+
+\textbf{Nguồn gốc:} Tetris ra đời tại Moscow (Liên Xô cũ), do kỹ sư máy tính Alexey Pajitnov phát triển; bản chơi được đầu tiên hoàn thành vào năm 1984. Cái tên ghép từ tiền tố Hy Lạp \emph{tetra} (nghĩa là bốn, vì mọi khối đều gồm bốn ô) và \emph{tennis}, môn thể thao yêu thích của tác giả. Game bùng nổ khi được bán kèm máy chơi game cầm tay Game Boy của Nintendo năm 1989, và ngày nay có mặt trên máy tính, máy chơi game, điện thoại và cả trình duyệt web.
+
+\textbf{Vì sao Tetris cuốn hút?}
+\begin{itemize}
+  \item \emph{Luật cực đơn giản:} chỉ cần hiểu ``lấp đầy hàng ngang thì hàng đó biến mất''.
+  \item \emph{Mỗi ván một khác:} thứ tự khối ngẫu nhiên nên không có hai ván giống nhau.
+  \item \emph{Luôn muốn chơi thêm một ván:} game không có ``thắng'', chỉ có ``lần này lâu hơn lần trước''.
+  \item \emph{Căng dần theo thời gian:} tốc độ rơi tăng lên buộc người chơi quyết định nhanh hơn.
+\end{itemize}
+
+\textbf{Bảy loại khối (tetromino):} Mỗi khối là một hình tạo từ bốn ô vuông và chỉ có đúng bảy hình khác nhau, thường được gọi theo chữ cái giống hình dạng của chúng.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  \def\csz{0.38}
+  \begin{scope}[shift={(0,0)}]    \tetro{0/0,1/0,2/0,3/0}{tI}{\csz}   \node at (0.76,-0.35) {I}; \end{scope}
+  \begin{scope}[shift={(2.2,0)}]  \tetro{0/0,1/0,0/1,1/1}{tO}{\csz}   \node at (0.38,-0.35) {O}; \end{scope}
+  \begin{scope}[shift={(3.6,0)}]  \tetro{0/0,1/0,2/0,1/1}{tT}{\csz}   \node at (0.57,-0.35) {T}; \end{scope}
+  \begin{scope}[shift={(5.4,0)}]  \tetro{0/0,1/0,1/1,2/1}{tS}{\csz}   \node at (0.57,-0.35) {S}; \end{scope}
+  \begin{scope}[shift={(7.2,0)}]  \tetro{0/1,1/1,1/0,2/0}{tZ}{\csz}   \node at (0.57,-0.35) {Z}; \end{scope}
+  \begin{scope}[shift={(9.0,0)}]  \tetro{0/0,1/0,2/0,0/1}{tJ}{\csz}   \node at (0.57,-0.35) {J}; \end{scope}
+  \begin{scope}[shift={(10.8,0)}] \tetro{0/0,1/0,2/0,2/1}{tL}{\csz}   \node at (0.57,-0.35) {L}; \end{scope}
+\end{tikzpicture}
+\caption{Bảy loại khối gạch trong Tetris (hình minh họa do nhóm vẽ)}
+\end{figure}
+
+\textbf{Kinh nghiệm chơi:} Khối I (thanh dài) rất hợp để xóa nhiều hàng cùng lúc; khối O (hình vuông) gọn gàng, không cần xoay; khối S và Z dễ để lại khe hở nếu đặt vội; khối T linh hoạt; còn J và L tiện để lấp các góc.
+
+\subsection{Cách chơi dành cho người dùng cuối}
+\textbf{Mục tiêu:} Xếp các khối rơi xuống sao cho lấp kín các hàng ngang để ghi điểm, và cố chơi được lâu nhất có thể trước khi đống gạch chất cao tới đỉnh.
+
+\textbf{Luật chơi cơ bản:}
+\begin{enumerate}
+  \item Khung chơi là một hình chữ nhật có tường hai bên và đáy.
+  \item Mỗi lần có một khối mới xuất hiện ở phía trên và tự rơi xuống từng nấc.
+  \item Bạn có thể dịch khối sang trái, sang phải, cho rơi nhanh hơn hoặc xoay khối trước khi nó chạm đáy.
+  \item Khối dừng lại khi chạm đáy hoặc chạm một khối khác, rồi trở thành một phần của ``đống gạch''.
+  \item Hàng ngang nào không còn ô trống sẽ bị xóa, các hàng phía trên rơi xuống thế chỗ và bạn được cộng điểm.
+  \item Ngay sau đó một khối mới xuất hiện và vòng chơi tiếp tục.
+\end{enumerate}
+
+\textbf{Xóa hàng như thế nào?} Hình~\ref{fig:xoahang} minh họa một tình huống thường gặp: hai hàng dưới cùng chỉ còn thiếu đúng một ô ở cùng một cột. Khi thả khối I thẳng đứng vào khe đó, hai hàng cùng đầy và bị xóa một lúc. Xóa nhiều hàng cùng lúc luôn được nhiều điểm hơn xóa từng hàng.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  \def\csz{0.42}
+  % ---- Trước: bảng 8 cột x 6 hàng
+  \begin{scope}
+    \foreach \r in {0,1}{\foreach \col in {0,1,2,3,4,6,7}{
+      \fill[gray!55,draw=black!55,line width=0.3pt] (\col*\csz,\r*\csz) rectangle ++(\csz,\csz);}}
+    \tetro{5/2,5/3,5/4,5/5}{tI}{\csz}
+    \draw[line width=1pt] (0,6*\csz) -- (0,0) -- (8*\csz,0) -- (8*\csz,6*\csz);
+    \node[align=center,font=\small] at (4*\csz,-0.7) {Khối I đang rơi\\vào khe trống};
+  \end{scope}
+  \draw[-{Stealth[length=3mm]},line width=1pt] (4.2,1.1) -- (5.4,1.1);
+  % ---- Sau
+  \begin{scope}[shift={(6,0)}]
+    \tetro{5/0,5/1}{tI}{\csz}
+    \draw[line width=1pt] (0,6*\csz) -- (0,0) -- (8*\csz,0) -- (8*\csz,6*\csz);
+    \node[align=center,font=\small] at (4*\csz,-0.7) {Hai hàng đầy\\bị xóa cùng lúc};
+  \end{scope}
+\end{tikzpicture}
+\caption{Ví dụ xóa hai hàng cùng lúc (hình minh họa do nhóm vẽ)}
+\label{fig:xoahang}
+\end{figure}
+
+\textbf{Điều khiển:} Phiên bản của nhóm dự kiến bám theo bộ phím trong mã khởi tạo của giảng viên và bổ sung thêm phím xoay, tạm dừng.
+
+\begin{table}[H]
+\centering
+
+\begin{tabularx}{\linewidth}{|c|X|X|}
+\hline
+\textbf{Phím} & \multicolumn{1}{c|}{\textbf{Chức năng}} & \multicolumn{1}{c|}{\textbf{Ghi chú}} \\ \hline
+\texttt{a} & Dịch khối sang trái & Có sẵn trong mã khởi tạo \\ \hline
+\texttt{d} & Dịch khối sang phải & Có sẵn trong mã khởi tạo \\ \hline
+\texttt{x} & Cho khối rơi nhanh xuống & Có sẵn trong mã khởi tạo \\ \hline
+\texttt{w} & Xoay khối 90$^\circ$ & Nhóm đã bổ sung \\ \hline
+\texttt{p} & Tạm dừng / tiếp tục & Nhóm đã bổ sung \\ \hline
+\texttt{q} & Thoát game & Có sẵn trong mã khởi tạo \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Phím điều khiển của game}
+\label{tab:dieukhien}
+\end{table}
+
+\textbf{Khi nào game kết thúc?} Khi khối mới không còn chỗ để xuất hiện ở phía trên (đống gạch đã chạm tới đỉnh), game báo ``Game Over''. Người chơi có thể chọn chơi lại để thử phá kỷ lục của chính mình.
+
+\textbf{Mẹo cho người mới:}
+\begin{itemize}
+  \item Giữ đống gạch thấp và phẳng, tránh để lại những ``giếng'' sâu mà chỉ khối I mới lấp được.
+  \item Đừng vội cho rơi nhanh khi chưa chắc vị trí; sai một nước có thể mất cả hàng.
+  \item Nhìn trước khối kế tiếp (nếu game có hiển thị) để lên kế hoạch nước đi.
+  \item Ưu tiên lấp các ô trống bị che bên dưới trước khi xếp tiếp lên trên.
+\end{itemize}
+
+\subsection{Các chức năng chính}\label{sec:chucnang}
+Từ cách chơi ở trên, nhóm chia chức năng của game làm hai nhóm: \emph{cơ bản} (bám theo khung mã và video của giảng viên) và \emph{mở rộng} (nhóm tự bổ sung).
+
+\begin{table}[H]
+\centering
+
+\begin{tabularx}{\linewidth}{|c|p{2.8cm}|X|>{\centering\arraybackslash}p{2.7cm}|}
+\hline
+\textbf{Nhóm} & \multicolumn{1}{c|}{\textbf{Chức năng}} & \multicolumn{1}{c|}{\textbf{Mô tả}} & \textbf{Trong mã khởi tạo} \\ \hline
+Cơ bản & Bảng chơi & Khung chơi có tường hai bên và đáy, lưu bằng mảng hai chiều ký tự & \texttt{board}, \texttt{initBoard} \\ \hline
+Cơ bản & Khối gạch & Mỗi khối là ma trận 4$\times$4; ô trống là dấu cách & \texttt{blocks} \\ \hline
+Cơ bản & Di chuyển & Dịch trái, phải và cho rơi nhanh xuống bằng phím & \texttt{a}, \texttt{d}, \texttt{x} \\ \hline
+Cơ bản & Rơi tự động & Khối tự rơi từng nấc theo thời gian & vòng lặp \texttt{main} \\ \hline
+Cơ bản & Kiểm tra va chạm & Không cho khối đi xuyên tường, đáy hoặc khối khác & \texttt{canMove} \\ \hline
+Cơ bản & Cố định khối & Khối chạm đáy hoặc khối khác thì dính vào bảng & \texttt{block2Board} \\ \hline
+Cơ bản & Xóa hàng đầy & Hàng không còn ô trống bị xóa, các hàng trên rơi xuống & \texttt{removeLine} \\ \hline
+Cơ bản & Sinh khối mới & Sau khi khối cố định, tạo khối ngẫu nhiên ở phía trên & \texttt{rand} \\ \hline
+Cơ bản & Hiển thị console & Vẽ lại toàn bộ bảng sau mỗi bước & \texttt{draw} \\ \hline
+Mở rộng & Đủ 7 loại khối & Chuẩn hóa mảng \texttt{blocks}: mỗi loại I, O, T, S, Z, J, L đúng một khối, đúng như Tetris gốc & --- \\ \hline
+Mở rộng & Xoay khối & Xoay 90$^\circ$; không cho xoay khi vướng tường hoặc khối khác & --- \\ \hline
+Mở rộng & Game over & Báo thua khi khối mới không còn chỗ xuất hiện & --- \\ \hline
+Mở rộng & Điểm, level, tốc độ & Tính điểm theo số hàng xóa, tăng level và tăng dần tốc độ rơi & --- \\ \hline
+Mở rộng & Giao diện đẹp & Màu theo loại khối, khung thông tin, hiển thị khối kế tiếp & --- \\ \hline
+Mở rộng & Menu, tạm dừng, chơi lại & Màn hình bắt đầu, phím tạm dừng, hỏi chơi lại sau khi thua & --- \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Các chức năng chính của game}
+\label{tab:chucnang}
+\end{table}
+\textbf{Định hướng thiết kế:} Game được viết bằng C++ và chạy trên console. Toàn bộ bảng chơi là một mảng ký tự hai chiều, các khối là ma trận ký tự 4$\times$4, và logic của game xoay quanh bốn việc: vẽ bảng, đặt/xóa khối trên bảng, kiểm tra va chạm và xóa hàng đầy. Đây cũng là cách chia chức năng để các thành viên làm song song trên các nhánh Git riêng mà ít đụng nhau.
+
+% =====================================================================
+%  PHÂN CÔNG VÀ KẾT QUẢ THỰC HIỆN CỦA TỪNG THÀNH VIÊN
+%  Đối chiếu: nhiệm vụ trong hợp đồng nhóm <-> mã nguồn src/ <-> lịch sử Git
+%  (rà soát trực tiếp từ repository tại commit cf0d48f)
+% =====================================================================
+
+\label{sec:contributions}
+
+Phần này đối chiếu nhiệm vụ đã cam kết trong hợp đồng nhóm (Mục~1, Bảng~\ref{tab:phancong})
+với những gì thực sự tồn tại trong mã nguồn tại thời điểm báo cáo. Mỗi đầu việc của
+thành viên được dẫn chiếu đến tệp, hàm tương ứng trong thư mục \texttt{src/} và bằng
+chứng từ lịch sử Git (nhánh, Pull Request).
+
+
+% =====================================================================
+%  CHƯƠNG 4 – TÀI LIỆU KỸ THUẬT CỦA TRÒ CHƠI
+%  CÁCH DÙNG: dán NGUYÊN FILE NÀY vào main.tex, ngay SAU Chương 3
+%  và TRƯỚC khối "TÀI LIỆU THAM KHẢO".
+%  Không cần thêm package: chỉ dùng tikz, arrows.meta, tabularx, amsmath,
+%  macro \tetro, màu tT, \todo, \tvA..\tvE đã có trong preamble hiện tại.
+%  Chỗ màu đỏ [..] là chỗ cần điền thêm.
+% =====================================================================
+\clearpage
+\begingroup\setlength{\emergencystretch}{3em}
+\section{TÀI LIỆU KỸ THUẬT CỦA TRÒ CHƠI}\label{sec:kythuat}
+Chương này mô tả cách tổ chức dữ liệu và giải thuật của game theo phiên bản mã mới nhất trên nhánh \texttt{main} (commit \texttt{dfe711a}). Nhóm không chép lại mã nguồn mà trình bày bằng lời, bảng và sơ đồ để người đọc nắm được từng thành phần làm gì và phối hợp với nhau ra sao.
+
+% ---------------------------------------------------------------------
+\subsection{Tổng quan và kiến trúc}\label{sec:kt-tongquan}
+Game được viết bằng C++ trong một tệp nguồn duy nhất \texttt{Tetris.cpp}, chạy trên console của Windows. Chương trình dùng \texttt{conio.h} để đọc phím không chặn (\texttt{kbhit}, \texttt{getch}) và \texttt{windows.h} để điều khiển console. Lập trình hướng đối tượng được áp dụng cho hai thành phần phức tạp nhất: họ lớp khối gạch \texttt{Blocks} và bộ phát âm thanh \texttt{SoundManager}. Phần còn lại (bảng chơi, va chạm, xóa hàng, hiển thị) là các hàm thao tác trên mảng toàn cục \texttt{board}, giữ đúng tinh thần khung mã của giảng viên.
+
+Hình~\ref{fig:kt-kientruc} cho thấy năm thành phần chính. Vòng lặp \texttt{main()} đóng vai trò điều phối: mỗi nhịp nó đọc phím, gọi phần logic để cập nhật bảng chơi, lấy hình dạng khối từ họ lớp \texttt{Blocks}, gọi \texttt{draw()} để vẽ và gửi yêu cầu phát tiếng sang \texttt{SoundManager}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=1.3cm, text width=2.6cm, fill=headfill},
+  arr/.style={-{Stealth[length=2.5mm]}, line width=0.8pt}]
+\node[box, text width=11.5cm, fill=uitblue!15] (main) at (0,0)
+  {\textbf{Vòng lặp chính \texttt{main()}}\\ nhịp 50 ms: đọc phím $\to$ rơi/cố định $\to$ vẽ};
+\node[box] (blk)   at (-5.25,-2.8) {\textbf{Họ lớp \texttt{Blocks}}\\ 7 loại khối, xoay đa hình};
+\node[box] (logic) at (-1.75,-2.8) {\textbf{Logic bảng chơi}\\ va chạm, xóa hàng, điểm, bóng};
+\node[box] (draw)  at (1.75,-2.8)  {\textbf{Hiển thị}\\ \texttt{draw()}, màu ANSI, panel};
+\node[box] (snd)   at (5.25,-2.8)  {\textbf{\texttt{SoundManager}}\\ luồng âm thanh riêng};
+\draw[arr] (main.south) ++(-5.25,0) -- (blk.north);
+\draw[arr] (main.south) ++(-1.75,0) -- (logic.north);
+\draw[arr] (main.south) ++(1.75,0)  -- (draw.north);
+\draw[arr] (main.south) ++(5.25,0)  -- (snd.north);
+\end{tikzpicture}
+\caption{Kiến trúc tổng thể của chương trình}
+\label{fig:kt-kientruc}
+\end{figure}
+
+Các thư viện được dùng gồm: \texttt{conio.h} (đọc phím không chờ Enter), \texttt{windows.h} (\texttt{Sleep}, điều khiển con trỏ và chế độ màu của console, nạp \texttt{winmm.dll}), \texttt{thread}, \texttt{mutex}, \texttt{condition\_variable}, \texttt{queue} (luồng âm thanh), \texttt{cmath}, \texttt{vector}, \texttt{cstdint}, \texttt{cstring} (tổng hợp WAV) và \texttt{string}, \texttt{iostream} (dựng khung hình).
+
+% ---------------------------------------------------------------------
+\subsection{Dữ liệu toàn cục và bảng chơi}\label{sec:kt-bang}
+Bảng chơi là mảng hai chiều ký tự \texttt{board[H][W]} với $H=20$ hàng và $W=15$ cột. Mỗi ô chứa một ký tự: dấu cách là ô trống, \texttt{\#} là tường hoặc đáy, và một chữ cái trong \texttt{I, O, T, S, Z, J, L} là ô đã có gạch thuộc loại tương ứng. Lưu chữ cái thay cho một ký hiệu chung giúp khâu hiển thị tô màu từng ô theo loại khối mà không cần thêm cấu trúc dữ liệu nào khác.
+
+Cột 0, cột 14 và hàng 19 là tường và đáy, nên vùng chơi thực tế gồm 13 cột (1--13) và 19 hàng (0--18). Khối mới luôn xuất hiện với góc trên trái của ma trận $4\times4$ tại $(x,y)=(5,0)$ (Hình~\ref{fig:kt-bang}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\def\s{0.32}
+\fill[gray!60] (0,0) rectangle (15*\s,1*\s);
+\fill[gray!60] (0,0) rectangle (1*\s,20*\s);
+\fill[gray!60] (14*\s,0) rectangle (15*\s,20*\s);
+\draw[step=\s, black!25, line width=0.2pt] (0,0) grid (15*\s,20*\s);
+\draw[line width=1pt] (0,0) rectangle (15*\s,20*\s);
+\draw[dashed, uitblue, line width=1.2pt] (5*\s,16*\s) rectangle (9*\s,20*\s);
+\node[anchor=west,font=\small,align=left] (n1) at (15*\s+0.9,17.5*\s) {Ô sinh khối: $x=5,\ y=0$\\ (ma trận $4\times4$, nét đứt)};
+\draw[-{Stealth[length=2mm]}] (n1.west) -- (9*\s,18*\s);
+\node[anchor=west,font=\small,align=left] (n2) at (15*\s+0.9,11*\s) {Vùng chơi: 13 cột $\times$ 19 hàng\\ (cột 1--13, hàng 0--18)};
+\draw[-{Stealth[length=2mm]}] (n2.west) -- (10*\s,11*\s);
+\node[anchor=west,font=\small,align=left] (n3) at (15*\s+0.9,6*\s) {Tường trái và phải\\ (cột 0 và cột 14)};
+\draw[-{Stealth[length=2mm]}] (n3.west) -- (14.5*\s,6*\s);
+\node[anchor=west,font=\small,align=left] (n4) at (15*\s+0.9,0.5*\s) {Đáy (hàng 19)};
+\draw[-{Stealth[length=2mm]}] (n4.west) -- (12*\s,0.5*\s);
+\end{tikzpicture}
+\caption{Bố cục bảng chơi $20\times15$}
+\label{fig:kt-bang}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{3.4cm}|p{2.6cm}|X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Biến}} & \multicolumn{1}{c|}{\textbf{Kiểu}} & \multicolumn{1}{c|}{\textbf{Ý nghĩa}} \\ \hline
+\texttt{board} & \texttt{char[20][15]} & Bảng chơi: ô trống, tường/đáy, gạch đã cố định (và tạm thời cả khối đang rơi) \\ \hline
+\texttt{x}, \texttt{y} & \texttt{int} & Tọa độ góc trên trái của ma trận $4\times4$ của khối đang rơi trên bảng \\ \hline
+\texttt{curBlock} & \texttt{Blocks*} & Con trỏ đa hình tới khối đang rơi \\ \hline
+\texttt{nextIdx} & \texttt{int} & Loại khối kế tiếp (0=I, 1=O, 2=T, 3=S, 4=Z, 5=J, 6=L) \\ \hline
+\texttt{score} & \texttt{int} & Điểm hiện tại \\ \hline
+\texttt{totalLines} & \texttt{int} & Tổng số hàng đã xóa trong ván \\ \hline
+\texttt{isPaused} & \texttt{bool} & Cờ tạm dừng \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Các biến toàn cục quan trọng}
+\label{tab:kt-bienctoancuc}
+\end{table}
+
+Ngoài ra \texttt{main()} giữ các biến cục bộ \texttt{speed} (số mili giây giữa hai lần rơi), \texttt{timer} (thời gian tích lũy từ lần rơi trước), \texttt{ghostY} (hàng của bóng) và hai cờ \texttt{gameOver}, \texttt{shouldExit}.
+
+\textbf{Mô hình ``gỡ rồi đặt lại'':} Khối đang rơi không có vùng nhớ riêng trong bảng mà được ghi tạm vào \texttt{board}. Trong mỗi nhịp, chương trình làm theo thứ tự sau:
+\begin{enumerate}
+  \item \texttt{boardDelBlock()} xóa dấu vết của khối đang rơi khỏi bảng, nên bảng chỉ còn tường và gạch đã cố định.
+  \item Mọi phép kiểm tra (di chuyển, xoay, tính bóng) đọc trên bảng ``sạch'' này, nhờ đó khối không bao giờ tự va chạm với chính nó.
+  \item Nếu khối đã chạm đáy hoặc chạm gạch, \texttt{block2Board()} ghi khối vào bảng và nó trở thành gạch cố định.
+  \item Trước khi vẽ, \texttt{block2Board()} ghi khối (ở vị trí mới) vào bảng để \texttt{draw()} chỉ cần duyệt một mảng duy nhất.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Họ lớp \texttt{Blocks} và tính đa hình}\label{sec:kt-blocks}
+Theo gợi ý của giảng viên, cấu trúc \texttt{struct Blocks \{ char shape[4][4]; \}} được nâng thành lớp trừu tượng \texttt{Blocks}, để mỗi loại khối tự quyết định cách xoay của mình. Hình~\ref{fig:kt-lop} mô tả cấu trúc lớp.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  sub/.style={draw, align=center, font=\footnotesize, text width=1.35cm, inner sep=3pt, fill=headfill},
+  inh/.style={-{Triangle[open,length=3.2mm,width=3mm]}, line width=0.7pt}]
+\node[draw, fill=headfill, inner sep=5pt, font=\small] (base) at (0,0) {\begin{tabular}{l}
+\textbf{Blocks} \textit{(lớp trừu tượng)}\\ \hline
+\texttt{\# char shape[4][4]}\\
+\texttt{\# rotateSquare(n)}\\
+\texttt{+ getCell(i, j)}\\
+\texttt{+ rotate() = 0}\\
+\texttt{+ clone() = 0}\\
+\texttt{+ \textasciitilde Blocks() virtual}
+\end{tabular}};
+\node[sub] (c1) at (-5.7,-4.3) {\textbf{BlockI}\\ $n=4$};
+\node[sub] (c2) at (-3.8,-4.3) {\textbf{BlockO}\\ không xoay};
+\node[sub] (c3) at (-1.9,-4.3) {\textbf{BlockT}\\ $n=3$};
+\node[sub] (c4) at (0,-4.3)    {\textbf{BlockS}\\ $n=3$};
+\node[sub] (c5) at (1.9,-4.3)  {\textbf{BlockZ}\\ $n=3$};
+\node[sub] (c6) at (3.8,-4.3)  {\textbf{BlockJ}\\ $n=3$};
+\node[sub] (c7) at (5.7,-4.3)  {\textbf{BlockL}\\ $n=3$};
+\foreach \c in {c1,c2,c3,c4,c5,c6,c7}{\draw[inh] (\c.north) -- (base.south);}
+\end{tikzpicture}
+\caption{Sơ đồ lớp của khối gạch (mũi tên rỗng thể hiện quan hệ kế thừa)}
+\label{fig:kt-lop}
+\end{figure}
+
+\textbf{Dữ liệu:} Mỗi khối là ma trận ký tự $4\times4$ (\texttt{shape}); ô có gạch mang chính chữ cái của loại khối, ô trống là dấu cách. Lớp cơ sở có hàm hủy ảo nên việc \texttt{delete} qua con trỏ \texttt{Blocks*} giải phóng đúng đối tượng con.
+
+\textbf{Hàm xoay:} \texttt{rotate()} là hàm thuần ảo nên mỗi lớp con tự cài đặt. Sáu loại khối có thể xoay đều gọi hàm dùng chung \texttt{rotateSquare(n)} của lớp cha, xoay $90^\circ$ theo chiều kim đồng hồ phần ma trận con $n\times n$ ở góc trên trái theo công thức
+\[
+S'[i][j] = S[n-1-j][i], \qquad 0 \le i,j < n,
+\]
+trong đó $S$ là ma trận cũ và $S'$ là ma trận mới. Khối I dùng $n=4$ (thanh dài 4 ô), năm khối còn lại dùng $n=3$ để tâm xoay nằm ở ô giữa, còn khối O (hình vuông) có \texttt{rotate()} rỗng vì xoay xong vẫn giữ nguyên hình. Hình~\ref{fig:kt-xoayT} minh họa khối T qua bốn lần xoay liên tiếp.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\def\csz{0.4}
+\begin{scope}[shift={(0,0)}]
+  \draw[dashed,black!40] (0,0) rectangle (3*\csz,3*\csz);
+  \tetro{1/1,0/0,1/0,2/0}{tT}{\csz}
+  \node[font=\small] at (1.5*\csz,-0.35) {$0^\circ$};
+\end{scope}
+\draw[-{Stealth[length=2.5mm]}] (1.4,0.6) -- (2.1,0.6);
+\begin{scope}[shift={(2.2,0)}]
+  \draw[dashed,black!40] (0,0) rectangle (3*\csz,3*\csz);
+  \tetro{0/2,0/1,0/0,1/1}{tT}{\csz}
+  \node[font=\small] at (1.5*\csz,-0.35) {$90^\circ$};
+\end{scope}
+\draw[-{Stealth[length=2.5mm]}] (3.6,0.6) -- (4.3,0.6);
+\begin{scope}[shift={(4.4,0)}]
+  \draw[dashed,black!40] (0,0) rectangle (3*\csz,3*\csz);
+  \tetro{0/2,1/2,2/2,1/1}{tT}{\csz}
+  \node[font=\small] at (1.5*\csz,-0.35) {$180^\circ$};
+\end{scope}
+\draw[-{Stealth[length=2.5mm]}] (5.8,0.6) -- (6.5,0.6);
+\begin{scope}[shift={(6.6,0)}]
+  \draw[dashed,black!40] (0,0) rectangle (3*\csz,3*\csz);
+  \tetro{2/2,2/1,2/0,1/1}{tT}{\csz}
+  \node[font=\small] at (1.5*\csz,-0.35) {$270^\circ$};
+\end{scope}
+\end{tikzpicture}
+\caption{Khối T qua bốn lần xoay $90^\circ$ (hình minh họa do nhóm vẽ)}
+\label{fig:kt-xoayT}
+\end{figure}
+
+\textbf{Sao chép đa hình:} Hàm thuần ảo \texttt{clone()} trả về một bản sao đúng kiểu con của khối hiện tại (ví dụ \texttt{BlockT} sao chép ra \texttt{BlockT}) mà đoạn mã gọi chỉ cần biết con trỏ \texttt{Blocks*}. Hàm này là nền của cơ chế ``xoay thử'' bên dưới.
+
+\textbf{Xoay thử rồi mới áp dụng:} Hàm \texttt{rotateBlock} làm bốn bước: (1) tạo bản sao bằng \texttt{clone()}; (2) gọi \texttt{rotate()} trên bản sao; (3) hỏi \texttt{canRotate} xem bản sao có nằm trọn trong vùng chơi và không đè lên gạch nào không; (4) nếu hợp lệ thì thay \texttt{curBlock} bằng bản sao (và phát tiếng xoay nếu hình thật sự đổi), ngược lại hủy bản sao và giữ nguyên khối cũ. Nhờ vậy việc xoay không bao giờ làm hỏng trạng thái khi bị vướng tường hoặc gạch.
+
+\textbf{Tạo khối:} Hàm \texttt{createBlock(idx)} là một ``nhà máy'' đơn giản: nhận số từ 0 đến 6 và trả về đối tượng con tương ứng. Hàm \texttt{spawn(idx)} giải phóng khối cũ, tạo khối mới qua nhà máy và đặt nó tại $(5,0)$. Chính nhà máy này cũng được \texttt{draw()} dùng để tạo khối tạm khi vẽ ô ``khối kế tiếp'' rồi hủy ngay. Ký tự của mỗi khối được \texttt{getBlockColor} ánh xạ sang một mã màu: I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L cam.
+
+% ---------------------------------------------------------------------
+\subsection{Lớp \texttt{SoundManager}}\label{sec:kt-sound}
+\textbf{Vấn đề cần giải quyết:} Phát một âm thanh theo kiểu đồng bộ sẽ chặn chương trình cho đến khi âm thanh kết thúc, làm game bị khựng mỗi lần xoay hoặc xóa hàng. Vì vậy nhóm tách việc phát tiếng ra một luồng riêng theo mô hình sản xuất--tiêu thụ (Hình~\ref{fig:kt-sound}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  bx/.style={draw, rounded corners=2pt, align=center, font=\small, text width=3cm, minimum height=1.2cm, fill=headfill},
+  arr/.style={-{Stealth[length=2.5mm]}, line width=0.8pt}]
+\node[bx] (a) at (0,0)   {\textbf{Luồng game}\\ \texttt{main}, \texttt{rotateBlock}};
+\node[bx] (q) at (5.0,0) {\textbf{Hàng đợi}\\ \texttt{queue} + \texttt{mutex}};
+\node[bx] (w) at (10.0,0) {\textbf{Luồng âm thanh}\\ vòng lặp \texttt{run()}};
+\node[bx, text width=5.2cm] (o) at (10.0,-2.3) {\texttt{PlaySoundA} phát WAV trong bộ nhớ; nếu lỗi thì dùng \texttt{Beep}};
+\draw[arr] (a) -- node[above,font=\scriptsize]{\texttt{play()}} (q);
+\draw[arr] (q) -- node[above,font=\scriptsize]{\texttt{notify}} (w);
+\draw[arr] (w) -- (o);
+\end{tikzpicture}
+\caption{Luồng xử lý âm thanh: game chỉ gửi yêu cầu, luồng nền mới phát}
+\label{fig:kt-sound}
+\end{figure}
+
+\textbf{Cách hoạt động.}
+\begin{itemize}
+  \item \emph{Khởi tạo:} đối tượng \texttt{SoundManager} được tạo ở đầu \texttt{main()}. Hàm khởi tạo nạp \texttt{winmm.dll} lúc chạy, tổng hợp sẵn 5 đoạn âm thanh thành tệp WAV nằm trong bộ nhớ (không cần tệp ngoài) rồi khởi động luồng nền.
+  \item \emph{Tổng hợp âm:} mỗi nốt là sóng sin tần số cho trước cộng thêm một chút họa âm bậc hai, có đoạn vào/ra êm ở hai đầu để không bị tiếng ``tách'', lấy mẫu 44\,100 Hz, 16 bit, đơn kênh, rồi thêm phần đầu tệp WAV (44 byte).
+  \item \emph{Gửi yêu cầu:} \texttt{play()} khóa \texttt{mutex}, đẩy một yêu cầu vào hàng đợi rồi đánh thức luồng nền bằng biến điều kiện, nên trả về gần như tức thì.
+  \item \emph{Phát:} luồng nền chờ trên biến điều kiện, lấy từng yêu cầu ra và phát WAV bằng \texttt{PlaySoundA} (cờ \texttt{SND\_MEMORY}, \texttt{SND\_SYNC}). Nếu hàm này không dùng được thì chuyển sang \texttt{Beep} với tần số và thời lượng dự phòng.
+  \item \emph{Chống dồn tiếng xoay:} nếu người chơi bấm xoay liên tục, cờ \texttt{rotatePending} làm yêu cầu xoay mới bị bỏ qua khi còn một yêu cầu xoay chưa phát, tránh hàng đợi bị dồn.
+  \item \emph{Kết thúc:} hàm hủy đặt cờ dừng, đánh thức luồng, chờ nó thoát (\texttt{join}) rồi giải phóng thư viện.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{3cm}|X|X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Hiệu ứng}} & \multicolumn{1}{c|}{\textbf{Thời điểm phát}} & \multicolumn{1}{c|}{\textbf{Âm thanh}} \\ \hline
+\texttt{Rotate} & Xoay thành công và hình khối thật sự thay đổi & Một nốt 880 Hz, 65 ms \\ \hline
+\texttt{Lock} & Khối chạm đáy và cố định & Một nốt 330 Hz, 80 ms \\ \hline
+\texttt{LineClear} (1 hàng) & Vừa xóa đúng 1 hàng & Hai nốt: 587 Hz rồi 880 Hz \\ \hline
+\texttt{LineClear} ($\ge2$ hàng) & Xóa từ 2 hàng trở lên & Ba nốt đi lên: 587, 784, 1046 Hz \\ \hline
+\texttt{GameOver} & Khối mới không còn chỗ xuất hiện & Ba nốt đi xuống: 440, 349, 262 Hz \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Các hiệu ứng âm thanh và thời điểm phát}
+\label{tab:kt-amthanh}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Các giải thuật chính}\label{sec:kt-giaithuat}
+
+\subsubsection{Kiểm tra va chạm}
+Có ba hàm kiểm tra cùng một ý tưởng: duyệt 16 ô của ma trận $4\times4$, với mỗi ô có gạch thì tính tọa độ trên bảng rồi kiểm tra xem ô đó có nằm ngoài vùng chơi hoặc đã bị chiếm không.
+\begin{itemize}
+  \item \texttt{canMove(dx, dy)}: thử dịch khối một đoạn $(dx,dy)$ so với vị trí hiện tại; dùng cho dịch trái/phải, rơi một ô và tính bóng.
+  \item \texttt{canRotate}(khối thử): kiểm tra ma trận đã xoay tại vị trí hiện tại, không dịch.
+  \item \texttt{canSpawnCurrentBlock()}: kiểm tra khối vừa sinh có chỗ không; nếu không thì ván kết thúc.
+\end{itemize}
+
+\subsubsection{Cố định khối, xóa hàng và tính điểm}
+Khi \texttt{canMove(0,1)} trả về sai tại một nhịp rơi, khối được cố định bằng \texttt{block2Board()}. Sau đó \texttt{removeLine()} quét từ hàng sát đáy lên đến hàng trên cùng: hàng nào không còn ô trống thì toàn bộ các hàng phía trên được chép xuống một nấc và hàng trên cùng được làm trống; chỉ số hàng được kiểm tra lại ngay tại chỗ vì hàng vừa rơi xuống có thể cũng đầy. Hàm trả về số hàng đã xóa trong lần đó.
+
+Điểm cộng thêm tùy số hàng xóa cùng lúc: 1 hàng được 100 điểm, 2 hàng được 300, 3 hàng được 500 và 4 hàng được 800. Xóa nhiều hàng một lúc luôn có lợi hơn xóa lẻ.
+
+\subsubsection{Tăng tốc độ}
+Tốc độ ban đầu là 500 ms mỗi nấc rơi. Mỗi lần xóa hàng, \texttt{speed} giảm $50\times$(số hàng vừa xóa) ms và không xuống dưới 150 ms. Game hiện chưa có khái niệm ``level'' riêng; độ khó tăng trực tiếp theo số hàng đã xóa.
+
+\subsubsection{Bóng của khối}
+Bóng cho người chơi biết khối sẽ dừng ở đâu nếu thả thẳng xuống. Hàm \texttt{getGhostY()} bắt đầu từ vị trí hiện tại và tăng $dy$ chừng nào \texttt{canMove(0, dy+1)} còn đúng. Vì phải đọc trên bảng không chứa khối đang rơi, hàm được gọi sau \texttt{boardDelBlock()} và trước \texttt{block2Board()}. Khi vẽ, hàm \texttt{isGhostCell} đổi tọa độ bảng sang tọa độ trong ma trận $4\times4$ để biết ô trống nào thuộc bóng; những ô đó được vẽ bằng ký tự \texttt{░░} màu xám. Bóng chỉ vẽ vào ô trống nên không đè lên khối đang rơi hay gạch đã xếp.
+
+\subsubsection{Khối kế tiếp}
+Biến \texttt{nextIdx} lưu trước loại khối sẽ xuất hiện. Đầu ván, game chọn ngẫu nhiên khối đầu tiên và \texttt{nextIdx}. Mỗi khi một khối cố định, game sinh đúng khối \texttt{nextIdx} làm khối rơi, rồi mới chọn \texttt{nextIdx} mới. Thứ tự này đảm bảo khối hiển thị ở ô ``Khoi ke tiep'' chính là khối sẽ rơi tiếp theo.
+
+\subsubsection{Kết thúc ván và chơi lại}
+Sau mỗi lần sinh khối, nếu \texttt{canSpawnCurrentBlock()} sai thì cờ \texttt{gameOver} bật lên, game phát tiếng thua, vẽ khung hình ``GAME OVER'' (không vẽ bóng) và chờ phím. Phím N hoặc Enter bắt đầu ván mới: vòng lặp ngoài khởi tạo lại bảng, điểm, tốc độ và các khối trong khi đối tượng \texttt{SoundManager} vẫn dùng tiếp; phím Q thoát chương trình.
+
+% ---------------------------------------------------------------------
+\subsection{Luồng chương trình và hiển thị}\label{sec:kt-luong}
+Hình~\ref{fig:kt-luong} là sơ đồ một ván chơi. Vòng lặp trong chạy theo nhịp cố định 50 ms; thời gian rơi được đo bằng biến \texttt{timer} cộng dồn 50 ms mỗi vòng (và đứng yên khi tạm dừng), chứ không phải bằng cách chờ lâu, nên game luôn phản hồi phím kịp thời.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners=3pt, align=center, font=\small, fill=headfill, text width=8cm, minimum height=0.8cm},
+  dc/.style={draw, dashed, rounded corners=6pt, align=center, font=\small, fill=white, text width=8cm, minimum height=0.8cm},
+  arr/.style={-{Stealth[length=2.5mm]}, line width=0.8pt}]
+\node[st] (s1) at (0,0)     {Khởi tạo ván: bảng, điểm, tốc độ, khối đầu tiên và \texttt{nextIdx}};
+\node[st] (s2) at (0,-1.5)  {\texttt{boardDelBlock}: gỡ khối đang rơi khỏi bảng};
+\node[st] (s3) at (0,-3.0)  {Đọc phím: dịch trái/phải, rơi nhanh, xoay, tạm dừng, thoát};
+\node[dc] (s4) at (0,-4.5)  {Đến nhịp rơi? (\texttt{timer} $\ge$ \texttt{speed} và không tạm dừng)};
+\node[st] (s5) at (0,-6.6)  {Rơi được thì $y$++. Không rơi được thì: \texttt{block2Board}, \texttt{removeLine}, cộng điểm, tăng tốc, \texttt{spawn(nextIdx)}, kiểm tra game over};
+\node[st] (s6) at (0,-8.7)  {Tính bóng (\texttt{getGhostY}), \texttt{block2Board}, \texttt{draw}, \texttt{Sleep(50)}};
+\node[dc] (s7) at (0,-10.3) {Thua hoặc người chơi thoát?};
+\node[st] (s8) at (0,-11.9) {Hỏi chơi lại (N/Enter) hoặc thoát (Q)};
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (s4);
+\draw[arr] (s4) -- (s5);
+\draw[arr] (s5) -- (s6);
+\draw[arr] (s6) -- (s7);
+\draw[arr] (s7) -- (s8);
+\draw[arr] (s4.east) -- (4.9,-4.5) -- (4.9,-8.7) -- (s6.east);
+\draw[arr] (s7.west) -- (-4.9,-10.3) -- (-4.9,-1.5) -- (s2.west);
+\node[font=\scriptsize] at (5.4,-6.5) {Chưa};
+\node[font=\scriptsize] at (0.6,-5.55) {Rồi};
+\node[font=\scriptsize] at (0.6,-11.1) {Có};
+\node[font=\scriptsize] at (-5.4,-6) {Chưa};
+\end{tikzpicture}
+\caption{Lưu đồ vòng lặp chính của một ván chơi}
+\label{fig:kt-luong}
+\end{figure}
+
+\textbf{Cách hiển thị.} Để màn hình không nhấp nháy, game không xóa màn hình mỗi nhịp mà đưa con trỏ về góc trên trái rồi vẽ đè. Toàn bộ khung hình (bảng chơi, viền, panel bên phải) được ghép thành một chuỗi duy nhất rồi in ra bằng một lệnh. Mỗi ô bảng rộng hai ký tự: ô trống là hai dấu cách, ô gạch là \texttt{[]} có màu theo loại khối bằng mã ANSI, ô bóng là \texttt{░░} màu xám, còn viền dùng các ký tự khối Unicode sát mép để khung trông liền nét. Ở đầu chương trình, game bật chế độ màu ANSI cho console, đổi mã hóa sang UTF-8 và ẩn con trỏ; khi thoát thì trả lại như cũ.
+
+Hình~\ref{fig:kt-game} là ảnh chụp bảng chơi khi game đang chạy trên terminal.
+
+\IfFileExists{hinh-game.png}{%
+\begin{figure}[H]
+\centering
+\includegraphics[height=4.6cm]{hinh-game.png}
+\caption{Bảng chơi khi đang chạy: khối L màu cam đang rơi, bóng màu xám ở phía dưới, các khối đã xếp được tô màu theo loại}
+\label{fig:kt-game}
+\end{figure}}{\todo{Upload hinh-game.png lên Overleaf để hiện Hình~\ref{fig:kt-game}}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{image.png}
+\caption{Ảnh chụp gameplay thực tế: khối T màu tím đang rơi, bóng màu xám bên dưới, panel bên phải hiển thị điểm, số hàng, nhịp rơi, trạng thái và khối kế tiếp}
+\label{fig:kt-gameplay-thucte}
+\end{figure}
+
+\textbf{Panel bên phải.} Cạnh bảng chơi là cột thông tin gồm tên game, điểm, số hàng đã xóa, nhịp rơi hiện tại (ms), trạng thái (đang chạy, tạm dừng hoặc thua), hướng dẫn phím và ô ``Khoi ke tiep'' hiển thị khối sắp rơi trong lưới $4\times4$. Khi thua, phần hướng dẫn được thay bằng dòng ``GAME OVER'' và gợi ý chơi lại hoặc thoát.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{3.9cm}|X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Phím}} & \multicolumn{1}{c|}{\textbf{Chức năng}} \\ \hline
+\texttt{a} hoặc mũi tên trái & Dịch khối sang trái \\ \hline
+\texttt{d} hoặc mũi tên phải & Dịch khối sang phải \\ \hline
+\texttt{x}, \texttt{s} hoặc mũi tên xuống & Cho khối rơi nhanh một ô \\ \hline
+\texttt{w} hoặc mũi tên lên & Xoay khối $90^\circ$ \\ \hline
+\texttt{p} & Tạm dừng / tiếp tục (đảo trạng thái) \\ \hline
+\texttt{r} & Tiếp tục khi đang tạm dừng \\ \hline
+\texttt{q} & Thoát game \\ \hline
+\texttt{n} hoặc Enter & Chơi lại (chỉ sau khi thua) \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Phím điều khiển trong phiên bản hiện tại}
+\label{tab:kt-phim}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Phân công module và bằng chứng trên Git}\label{sec:kt-phancong}
+Theo hợp đồng nhóm (Bảng~\ref{tab:phancong}), mỗi thành viên nhận một mô-đun cốt lõi và một chức năng mở rộng. Khi làm thật, mỗi tính năng nằm trên một nhánh Git riêng và gộp vào \texttt{main} qua Pull Request (PR), theo hai đợt: \emph{đợt 1} dựng khung game (PR \#1 đến \#6), \emph{đợt 2} hoàn thiện (PR \#8 đến \#16). Bảng~\ref{tab:kt-phancong} đặt phân công theo hợp đồng cạnh phần việc thực tế; một số đầu việc được đổi người so với dự kiến (ví dụ xóa hàng do SV2 làm ở PR \#1).
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{2.1cm}|X|X|X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Thành viên}} & \multicolumn{1}{c|}{\textbf{Theo hợp đồng}} & \multicolumn{1}{c|}{\textbf{Thực tế trong mã}} & \multicolumn{1}{c|}{\textbf{Bằng chứng trên Git}} \\ \hline
+SV1 \tvA & Bàn chơi và hiển thị (\texttt{board}, \texttt{initBoard}, \texttt{draw}); giao diện màu, khung thông tin & Giao diện bảng chơi (viền Unicode, vẽ cả khung một lần, chống nhấp nháy, phím mũi tên, nhịp rơi theo \texttt{timer}); chuyển sang hướng đối tượng (\texttt{Blocks}, 7 lớp con) & PR \#2 \texttt{board-UI} (3 commit, +177/-107); PR \#8 \texttt{struct\_\allowbreak to\_\allowbreak class} (4 commit, +146/-115) \\ \hline
+SV2 \tvB & Khối gạch (\texttt{blocks}, sinh khối ngẫu nhiên); đủ 7 loại khối & \texttt{removeLine}; \texttt{SoundManager}; báo cáo LaTeX{} tuần 1 & PR \#1 \texttt{remove-line} (3 commit); PR \#13 \texttt{feature/\allowbreak sv2-sound}; PR \#7 \texttt{report/latex} \\ \hline
+SV3 \tvC & Di chuyển và va chạm (\texttt{canMove}, phím A/D/X); xoay khối $90^\circ$ & Panel điểm, số hàng, nhịp rơi; tạm dừng, tiếp tục, thoát; phát hiện game over; chơi lại & PR \#9 và \#10 \texttt{feature/\allowbreak sv3-console-controls} (6 và 2 commit); PR \#14, \#15 \\ \hline
+SV4 \tvD & Đặt, xóa, cố định khối (\texttt{block2Board}, \texttt{boardDelBlock}), rơi tự động; điểm, level, tốc độ & Xoay khối $90^\circ$ (\texttt{cur}, \texttt{spawn}); bóng của khối (\texttt{getGhostY}, \texttt{isGhostCell}) & PR \#3 (15 commit, đóng không gộp); PR \#6 \texttt{linhtruongvlc-\allowbreak patch-1} (+69/-7); PR \#11 nhánh \texttt{git-\allowbreak checkout--\allowbreak b-\allowbreak feature/\allowbreak ghost-piece} \\ \hline
+SV5 \tvE & Xóa dòng đầy (\texttt{removeLine}); menu, tạm dừng, game over, chơi lại & Tăng tốc theo số hàng xóa; khối kế tiếp (\texttt{nextIdx}) & PR \#4 và \#5 từ nhánh \texttt{block-\allowbreak speed-\allowbreak up} (fork cá nhân); PR \#12 \texttt{feature/\allowbreak next-block-preview} \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Phân công theo hợp đồng, phần việc thực tế và dẫn chứng trên Git}
+\label{tab:kt-phancong}
+\end{table}
+
+\textbf{Đối chiếu với mã nguồn:} Hợp đồng mô tả phần việc theo chức năng, còn trong phiên bản hiện tại các hàm và lớp được tích hợp chung trong tệp \texttt{Tetris.cpp}; vì vậy báo cáo không diễn giải mỗi thành viên sở hữu một tệp hay một lớp độc lập, mà đối chiếu theo từng PR như trên. \textbf{Công việc điều phối} theo hợp đồng: SV2 nộp link Overleaf; ghi biên bản lần lượt SV2 $\to$ SV5 $\to$ SV1 $\to$ SV4 $\to$ SV3; review PR do các thành viên trong nhóm đảm nhiệm.
+
+Về review: PR \#4 của SV5 nhận góp ý của SV3 nên được sửa tiếp ở PR \#5; PR \#3 của SV4 bị đóng không gộp rồi nộp lại thành PR \#6.
+
+% ---------------------------------------------------------------------
+\subsection{Hạn chế hiện tại}\label{sec:kt-hanche}
+\begin{itemize}
+  \item Chỉ chạy được trên Windows (dùng \texttt{conio.h}, \texttt{windows.h}).
+  \item Chưa có ``wall kick'' khi xoay sát tường, chưa có hard drop và level riêng.
+\end{itemize}
+\endgroup
+
+% ============================================================
+% CHƯƠNG 5 – QUÁ TRÌNH LÀM VIỆC NHÓM
+% Vị trí: sau \endgroup của Chương 4, trước chương "Các kỹ năng...".
+% Cách dùng: lưu thành file chuong5.tex, tải lên Overleaf cùng các ảnh
+% c5-*.png (cùng thư mục với main.tex), rồi thêm dòng \input{chuong5}.
+% Không cần khai báo thêm package ngoài các gói đã có của file gốc.
+% ============================================================
+\clearpage
+\begingroup
+\setlength{\emergencystretch}{3em}
+
+\section{QUÁ TRÌNH LÀM VIỆC NHÓM}\label{sec:quatrinh}
+
+Chương này tổng hợp quá trình làm việc thực tế của nhóm từ ngày 11/11 đến ngày 03/12/2026, dựa trên lịch sử repository GitHub \texttt{SS004\_nhom\_08\_do\_an\_CK} (commit, nhánh, Pull Request -- PR), bảng Trello ``Đồ án cuối kỳ SS004'' và kênh Slack của nhóm. Công việc được quản lý bằng các thẻ Trello theo ba cột \textit{To Do}, \textit{Doing}, \textit{Done} có gắn nhãn theo tuần; mỗi tính năng được phát triển trên nhánh riêng (\texttt{Feature/...}) rồi gửi PR để duyệt mã trước khi gộp vào \texttt{main}; Slack được dùng để báo tiến độ, nhờ duyệt mã và xử lý sự cố phát sinh.
+
+\subsection{Các giai đoạn thực hiện}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.8cm}|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Giai đoạn}} & \multicolumn{1}{c|}{\textbf{Công việc chính}} & \multicolumn{1}{c|}{\textbf{Kết quả}} \\ \hline
+\textbf{1. Khởi động} (Tuần 1, 11--14/11) & Lập hợp đồng nhóm, thiết lập công cụ (GitHub, Trello, Slack, Overleaf), viết phần giới thiệu và hướng dẫn chơi & Hoàn tất 3 thẻ Tuần~1 \\ \hline
+\textbf{2. Dựng khung nền tảng} (Tuần 2, 15--26/11) & Khởi tạo repository, xây dựng mã nguồn nền tảng trò chơi, thống nhất quy trình Trello và mốc hoàn thành nội bộ & Khung nền tảng hoàn chỉnh (PR~\#2 \texttt{Feature/base}) \\ \hline
+\textbf{3. Hoàn thiện game} (Tuần 3, 27/11--02/12) & Phát triển song song các tính năng cốt lõi và mở rộng: Game Over, xoay khối, khối mới, bóng khối, giao diện UI, âm thanh, menu, điểm và cấp độ & Gộp 10 PR (\#3--\#12); tổng 64 commit trên \texttt{main} (123 commit toàn nhánh) \\ \hline
+\textbf{4. Hoàn thiện báo cáo} (Từ 03/12) & Viết bổ sung các chương Tuần~3, đánh giá việc thực hiện hợp đồng và làm slide thuyết trình bằng LaTeX{} & Đang thực hiện (cột \textit{Doing}) \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Các giai đoạn thực hiện đồ án}
+\label{tab:qt-giaidoan}
+\end{table}
+
+\textbf{Giai đoạn 1 (Khởi động).} Theo các thẻ trên Trello, Nguyễn Thành Đạt và Đinh Mạc Khải Nam phụ trách soạn thảo hợp đồng nhóm; Lưu Chí Bảo, Nguyễn Thế Minh và Trương Công Lĩnh viết phần giới thiệu và hướng dẫn chơi; Minh bổ sung tài liệu tham khảo. Các thành viên thực hiện đọc chéo nội dung cho nhau, nhờ đó phát hiện và loại bỏ kịp thời đoạn văn bị thừa trong bản thảo đầu tiên.
+
+\textbf{Giai đoạn 2 (Dựng khung nền tảng).} Sau khi Minh khởi tạo repository chung \texttt{SS004\_nhom\_08\_do\_an\_CK}, Đạt xây dựng và gộp khung mã nguồn nền tảng thông qua PR~\#2 (\texttt{Feature/base}) để cả nhóm có cơ sở phát triển song song. Ngày 21/11, Đạt nhắc cả nhóm về tiêu chí đánh giá lịch sử commit và Network graph, đồng thời thống nhất mốc hoàn thành sớm trước khi kết thúc tuần kế tiếp nhằm có thời gian kiểm thử và dự phòng (Hình~\ref{fig:qt-moc}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Screenshot 2026-12-03 at 18.53.05.png}
+\caption{Slack ngày 21/11: thống nhất mốc hoàn thành nội bộ}
+\label{fig:qt-moc}
+\end{figure}
+
+\textbf{Giai đoạn 3 (Hoàn thiện game).} Các đầu việc lập trình được tách thành từng thẻ đánh số cụ thể trên Trello, mỗi thẻ gắn với một nhánh riêng. Trong giai đoạn từ ngày 28/11 đến ngày 02/12, nhóm hoàn tất và gộp liên tiếp 10 Pull Request vào nhánh \texttt{main}: Nam xử lý điều kiện Game Over (PR~\#3) và xây dựng giao diện menu (PR~\#11); Minh cài đặt xoay khối (PR~\#4), tinh chỉnh thuật toán xoay (PR~\#9) và tích hợp hiệu ứng âm thanh (PR~\#10); Đạt bổ sung các khối mới (PR~\#5); Bảo phát triển bóng của khối (PR~\#6) và nâng cấp giao diện trò chơi (PR~\#8); Lĩnh phối hợp hoàn thiện Game Over (PR~\#7) cùng hệ thống tính điểm và cấp độ (PR~\#12). Các PR quan trọng như \#3, \#6, \#8, \#11 và \#12 đều có bình luận trao đổi, rà soát mã trước khi gộp. Tổng khối lượng thay đổi ghi nhận trên \texttt{main} đạt 5 tệp tin với $+1.500$ dòng thêm mới và $-773$ dòng xóa (Hình~\ref{fig:qt-network}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{5.png}\\[4pt]
+\includegraphics[width=\linewidth]{4.png}\\[4pt]
+\caption{Network graph thể hiện quá trình phân nhánh và gộp mã của nhóm}
+\label{fig:qt-network}
+\end{figure}
+
+\textbf{Giai đoạn 4 (Hoàn thiện báo cáo).} Khi toàn bộ thẻ tính năng trò chơi đã chuyển sang cột \textit{Done}, nhóm tập trung xử lý ba thẻ còn lại ở cột \textit{Doing}: bổ sung nội dung báo cáo Tuần~3, đánh giá mức độ thực hiện hợp đồng nhóm và thiết kế slide thuyết trình trên Overleaf (Hình~\ref{fig:qt-trello}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Screenshot 2026-12-03 at 18.51.47.png}
+\caption{Bảng Trello ngày 03/12 thể hiện tiến độ các thẻ công việc}
+\label{fig:qt-trello}
+\end{figure}
+
+\subsection{Phân chia và phân chia lại công việc}
+
+Theo hợp đồng nhóm (Bảng~\ref{tab:phancong}), mỗi thành viên ban đầu phụ trách một mô-đun cốt lõi và một chức năng mở rộng. Trong quá trình lập trình thực tế, nhóm đã linh hoạt điều phối lại một số hạng mục có sự phụ thuộc lẫn nhau và bổ sung thêm các tính năng nâng cao trải nghiệm người chơi (Bảng~\ref{tab:qt-chialai}).
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{3.0cm}|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Đầu việc}} & \textbf{Dự kiến} & \textbf{Thực tế} & \textbf{Minh chứng} \\ \hline
+Khung mã nguồn nền tảng (\texttt{base}) & Nhóm chung & Đạt & PR~\#2 \\ \hline
+Bổ sung các loại khối mới & Đạt & Đạt & PR~\#5 \\ \hline
+Xoay khối $90^\circ$ và tinh chỉnh xoay & Minh & Minh & PR~\#4, \#9 \\ \hline
+Giao diện trò chơi (UI) & Bảo & Bảo & PR~\#8 \\ \hline
+Điều kiện kết thúc (Game Over) & Nam & Nam, Lĩnh phối hợp & PR~\#3, \#7 \\ \hline
+Tính điểm và cấp độ (Score/Level) & Lĩnh & Lĩnh & PR~\#12 \\ \hline
+Bóng của khối (Ghost piece) & Bổ sung mới & Bảo & PR~\#6 \\ \hline
+Hiệu ứng âm thanh (Sound) & Bổ sung mới & Minh & PR~\#10 \\ \hline
+Giao diện Menu trò chơi & Bổ sung mới & Nam & PR~\#11 \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Đối chiếu phân công dự kiến, điều phối thực tế và các tính năng bổ sung}
+\label{tab:qt-chialai}
+\end{table}
+
+Bảng~\ref{tab:qt-thanhvien} tổng hợp phần việc báo cáo, danh sách Pull Request và số lượng commit đóng góp của từng thành viên. Số liệu commit được trích xuất từ GitHub Pulse của nhánh \texttt{main} (không tính commit merge), phản ánh tần suất cập nhật mã nguồn của từng người. Tính đến ngày 03/12/2026, cả 5 thành viên đều tham gia đóng góp đều đặn với tổng cộng 11 PR đã gộp (từ \#2 đến \#12, không có PR tồn đọng), 64 commit trên \texttt{main} và 123 commit trên toàn bộ các nhánh -- vượt mốc tối thiểu 50 commit đã cam kết trong hợp đồng nhóm.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.4cm}|>{\centering\arraybackslash}p{1.6cm}|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Thành viên}} & \multicolumn{1}{c|}{\textbf{Báo cáo tuần 1}} & \multicolumn{1}{c|}{\textbf{Pull Request đã gộp}} & \textbf{Commit (\texttt{main})} \\ \hline
+Nguyễn Thế Minh & Giới thiệu; tài liệu tham khảo & \#4, \#9, \#10 & 21 \\ \hline
+Đinh Mạc Khải Nam & Hợp đồng nhóm & \#3, \#11 & 13 \\ \hline
+Lưu Chí Bảo & Giới thiệu, hướng dẫn chơi & \#6, \#8 & 11 \\ \hline
+Trương Công Lĩnh & Giới thiệu, hướng dẫn chơi & \#7, \#12 & 10 \\ \hline
+Nguyễn Thành Đạt & Hợp đồng nhóm & \#2, \#5 & 9 \\ \hline
+\multicolumn{3}{|c|}{\textbf{Tổng cộng (11 PR đã gộp; 123 commit toàn bộ các nhánh)}} & \textbf{64} \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Tổng hợp phần việc, Pull Request và số commit theo thành viên (đến 03/12/2026)}
+\label{tab:qt-thanhvien}
+\end{table}
+
+\subsection{Khó khăn đã gặp và cách giải quyết}
+
+\subsubsection{Làm vượt phạm vi yêu cầu của tuần đầu}
+
+Ngày 14/11, Bảo phát hiện nhóm đang triển khai báo cáo theo khung nội dung của đồ án cuối kỳ nên vượt quá phạm vi yêu cầu của Tuần~1 (chẳng hạn đưa các phần kỹ thuật của tuần sau vào quá sớm). \textbf{Cách giải quyết:} nhóm họp nhanh trên Slack, phân bổ lại đầu việc, điều chỉnh cấu trúc báo cáo bám sát đúng yêu cầu từng tuần và cập nhật lại thẻ trên Trello (Hình~\ref{fig:qt-lamlai}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Screenshot 2026-12-03 at 18.52.53.png}
+\caption{Slack ngày 14/11: thống nhất điều chỉnh phạm vi công việc theo từng tuần}
+\label{fig:qt-lamlai}
+\end{figure}
+
+\subsubsection{Chưa thống nhất quy trình cập nhật Trello}
+
+Ngày 22/11, xảy ra hiểu nhầm khi Đạt kiểm tra không thấy thẻ được đánh dấu hoàn thành, trong khi Lĩnh đã làm xong từ trước nhưng gỡ dấu tick do hiểu nhầm lời nhắc. \textbf{Cách giải quyết:} Đạt làm rõ quy ước làm việc theo mô hình Kanban và gửi sơ đồ hướng dẫn thống nhất cho cả nhóm: khi bắt đầu thì chuyển thẻ sang \textit{Doing}, hoàn tất thì kéo sang \textit{Done} rồi mới đánh dấu hoàn thành (Hình~\ref{fig:qt-tick}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Screenshot 2026-12-03 at 18.53.25.png}
+\caption{Slack ngày 22/11: thống nhất quy trình cập nhật trạng thái thẻ Trello}
+\label{fig:qt-tick}
+\end{figure}
+
+\subsubsection{Sự cố xác thực hai lớp (2FA) và công cụ merge trên GitHub}
+
+Tối ngày 22/11, Nam gặp sự cố xác thực hai lớp (2FA) nên tạm thời không truy cập trực tiếp được vào repository, trong khi Minh cũng đang chờ hỗ trợ từ GitHub Support và tiện ích merge tích hợp trên VS Code bị lỗi. \textbf{Cách giải quyết:} nhóm chuyển sang phối hợp chéo, thành viên gửi đường dẫn PR lên Slack để người khác hỗ trợ kiểm tra, góp ý chỉnh sửa mã nguồn và thực hiện gộp nhánh thay nhằm không làm gián đoạn tiến độ chung (Hình~\ref{fig:qt-2fa}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Screenshot 2026-12-03 at 18.53.31.png}
+\caption{Slack ngày 22/11: xử lý sự cố 2FA và phối hợp duyệt Pull Request}
+\label{fig:qt-2fa}
+\end{figure}
+
+\subsubsection{Pull Request tạo trên nền mã cũ}
+
+Ngày 23/11, trong quá trình duyệt mã, Minh phát hiện nhánh gửi lên được phát triển dựa trên phiên bản mã cũ chưa đồng bộ từ \texttt{main}; nếu gộp trực tiếp sẽ ghi đè và làm mất các hàm do thành viên khác đã hoàn thiện trước đó. \textbf{Cách giải quyết:} nhóm thống nhất hai phương án xử lý (bổ sung lại các hàm bị thiếu hoặc \texttt{pull} nhánh \texttt{main} mới nhất về trước khi áp dụng lại thay đổi) và hoàn tất cập nhật trước khi gộp (Hình~\ref{fig:qt-macu}). \textbf{Bài học rút ra:} luôn đồng bộ nhánh \texttt{main} trước khi bắt đầu lập trình và trước khi mở PR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Screenshot 2026-12-03 at 18.53.46.png}
+\caption{Slack ngày 23/11: góp ý đồng bộ mã nguồn từ nhánh \texttt{main}}
+\label{fig:qt-macu}
+\end{figure}
+
+\subsubsection{Khối lượng tích hợp dồn vào tuần cuối}
+
+Phần lớn các Pull Request tính năng (10/11 PR từ \#3 đến \#12) tập trung hoàn thiện và gộp trong giai đoạn cuối từ ngày 28/11 đến ngày 02/12, tạo áp lực kiểm thử và rà soát mã khá lớn sát hạn nộp (Hình~\ref{fig:qt-commit}). \textbf{Cách giải quyết:} nhóm chia nhỏ tính năng thành các nhánh độc lập (\texttt{Feature/...}), ưu tiên duyệt mã nhanh qua Slack và gộp từng phần ngay khi ổn định. \textbf{Bài học rút ra:} cần đặt mốc hạn chót cụ thể cho từng thẻ Trello và gộp mã đều đặn ngay từ giữa kỳ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{6.png}
+\caption{Phân bố tần suất commit theo thời gian trên nhánh \texttt{main}}
+\label{fig:qt-commit}
+\end{figure}
+
+\subsubsection{Khác biệt môi trường lập trình và quyền chỉnh sửa công cụ}
+
+\begin{itemize}
+    \item \textbf{Khác biệt hệ điều hành:} trò chơi sử dụng các thư viện đặc thù của Windows (\texttt{conio.h}, \texttt{windows.h}) nên Nam (sử dụng macOS) không thể biên dịch và chạy trực tiếp trên máy cá nhân. Nhóm khắc phục bằng cách nhờ các thành viên dùng Windows kiểm thử hộ và gửi ảnh chụp quá trình chạy thực tế.
+    \item \textbf{Giới hạn cộng tác viên trên Overleaf:} ngày 03/12, các thành viên phải luân phiên chuyển quyền chỉnh sửa tài liệu LaTeX{}. Đạt bàn giao quyền cho Nam hoàn thiện trước 17 giờ rồi chuyển tiếp cho Lĩnh; đồng thời các thành viên gửi kèm tệp \texttt{.tex} và bản PDF xem trước lên Slack để cả nhóm dễ theo dõi (Hình~\ref{fig:qt-overleaf}).
+    \item \textbf{Đặt tên nhánh Git:} từng xảy ra lỗi gõ nhầm cả câu lệnh tạo nhánh thành tên nhánh (\texttt{git-checkout--b-feature/ghost-piece}). Nhóm đã rà soát lại và thống nhất quy ước đặt tên ngắn gọn theo cấu trúc \texttt{Feature/<tên-tính-năng>} trước khi đẩy mã lên repository.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Screenshot 2026-12-03 at 18.54.05.png}
+\caption{Slack ngày 03/12: điều phối quyền chỉnh sửa Overleaf và kiểm thử chéo hệ điều hành}
+\label{fig:qt-overleaf}
+\end{figure}
+
+\endgroup
+% ============================================================
+%  CÁC KỸ NĂNG NHÓM ĐÃ ÁP DỤNG TRONG ĐỒ ÁN
+
+%  Chỉ sử dụng các package/macro đã có trong preamble hiện tại.
+% ============================================================
+\clearpage
+
+\section{CÁC KỸ NĂNG NHÓM ĐÃ ÁP DỤNG TRONG ĐỒ ÁN}
+
+Trong quá trình xây dựng game Tetris bằng C++, nhóm không chỉ vận dụng kiến thức lập trình mà còn thực hành nhiều kỹ năng cần thiết khi thực hiện một đồ án tập thể. Các kỹ năng được thể hiện qua quá trình phân công và điều chỉnh nhiệm vụ, trao đổi thông tin, quản lý tiến độ, sử dụng công cụ cộng tác, xử lý vấn đề kỹ thuật và hoàn thiện báo cáo.
+
+\subsection{Kỹ năng làm việc nhóm và phối hợp}
+
+Nhóm phân chia công việc dựa trên các chức năng của trò chơi và giao nhiệm vụ cụ thể cho từng thành viên. Tuy nhiên, phân công trong hợp đồng chỉ là kế hoạch ban đầu; trong quá trình triển khai, một số nhiệm vụ được điều chỉnh để phù hợp với tình hình thực tế. Chẳng hạn, phần xóa dòng do SV2 thực hiện, trong khi SV5 đảm nhận chức năng tăng tốc theo số hàng đã xóa và hiển thị khối kế tiếp. Điều này đòi hỏi các thành viên phải thường xuyên trao đổi để nắm được tiến độ và thống nhất cách kết nối các chức năng.
+
+Theo quy trình làm việc của nhóm, các thành viên có trách nhiệm tham gia review Pull Request và hỗ trợ khi có thay đổi ảnh hưởng đến phần mã chung. Quá trình này được thể hiện qua việc PR \#4 của SV5 nhận góp ý từ SV3 và được chỉnh sửa tiếp ở PR \#5. Bên cạnh đó, các chức năng cuối cùng được tích hợp trong cùng tệp \texttt{Tetris.cpp}, vì vậy việc phối hợp và thống nhất cách triển khai có vai trò quan trọng đối với quá trình hoàn thiện sản phẩm.
+
+\subsection{Kỹ năng giao tiếp và phản hồi}
+
+Nhóm sử dụng Slack làm kênh trao đổi, thông báo vấn đề phát sinh và phối hợp trong quá trình thực hiện đồ án. Theo quy ước trong hợp đồng nhóm, thành viên có trách nhiệm phản hồi những nội dung liên quan đến phần việc của mình trong thời hạn đã thống nhất. Các ý kiến góp ý tập trung vào nội dung công việc, không công kích cá nhân; đối với những quyết định chung, nhóm sử dụng hình thức biểu quyết theo tỷ lệ đã đề ra.
+
+Việc review mã nguồn cũng là một hình thức trao đổi chuyên môn giữa các thành viên. Ví dụ, PR \#4 của SV5 nhận góp ý từ SV3 và được chỉnh sửa tiếp ở PR \#5. Qua đó, người thực hiện có cơ hội tiếp nhận phản hồi, xem xét những điểm cần điều chỉnh và hoàn thiện chức năng trước khi tích hợp vào sản phẩm chung. Điều này cho thấy giao tiếp không chỉ phục vụ việc trao đổi thông tin mà còn hỗ trợ nâng cao chất lượng công việc.
+
+\subsection{Kỹ năng quản lý công việc và thời gian}
+
+Nhóm sử dụng Trello để chia nhỏ nhiệm vụ, xác định người phụ trách và theo dõi trạng thái công việc. Các đầu việc được tổ chức theo những trạng thái như \textit{To Do}, \textit{Doing} và \textit{Done}; mỗi nhiệm vụ có người thực hiện, người review và thời hạn dự kiến. Nhóm cũng thống nhất đặt hạn nội bộ sớm hơn hạn nộp chính thức để dành thời gian tích hợp các phần việc và rà soát báo cáo.
+
+Trong quá trình thực hiện, nhóm phải cân đối giữa việc hoàn thành chức năng được giao và xử lý những vấn đề phát sinh khi tích hợp. Việc theo dõi trạng thái công việc và điều chỉnh đầu việc giúp các thành viên nắm được tiến độ, xác định những nhiệm vụ còn tồn đọng và chủ động phối hợp khi cần thiết. Qua đó, nhóm có thể kiểm soát công việc tốt hơn và hạn chế tình trạng chồng chéo nhiệm vụ.
+
+\subsection{Kỹ năng sử dụng công cụ cộng tác và quản lý phiên bản}
+
+Git và GitHub được sử dụng để lưu trữ mã nguồn, làm việc trên các nhánh riêng và hợp nhất thay đổi thông qua Pull Request. Quy trình này giúp nhóm theo dõi lịch sử chỉnh sửa, kiểm tra những thay đổi trong mã nguồn và tạo điều kiện để thành viên khác góp ý trước khi đưa mã vào nhánh \texttt{main}.
+
+Các Pull Request được trình bày trong chương tài liệu kỹ thuật là minh chứng cho quá trình phát triển và cộng tác của nhóm. Cụ thể, PR \#2 và PR \#8 ghi nhận phần giao diện và chuyển cấu trúc khối sang hướng đối tượng của SV1; PR \#1 ghi nhận phần \texttt{removeLine} của SV2; PR \#9, \#10, \#14 và \#15 liên quan đến điều khiển và bảng thông tin của SV3; PR \#6 và \#11 ghi nhận phần xoay khối và Ghost Piece của SV4; PR \#4, \#5 và \#12 ghi nhận phần tăng tốc và xem trước khối kế tiếp của SV5.
+
+Bên cạnh GitHub, nhóm sử dụng Slack để trao đổi và phối hợp công việc, Trello để theo dõi nhiệm vụ và Overleaf để cùng biên soạn, cập nhật và rà soát nội dung báo cáo. Việc kết hợp các công cụ này giúp quá trình thực hiện đồ án được tổ chức rõ ràng hơn.
+
+\subsection{Kỹ năng giải quyết vấn đề và thích nghi}
+
+Trong quá trình phát triển, nhóm gặp những tình huống cần xem xét lại cách triển khai hoặc điều chỉnh phương án thực hiện. Trường hợp PR \#3 của SV4 bị đóng mà không được gộp, sau đó phần việc được gửi lại thông qua PR \#6, cho thấy nhóm cần biết điều chỉnh cách xử lý khi phương án ban đầu chưa phù hợp. Tương tự, việc PR \#4 nhận góp ý và tiếp tục được chỉnh sửa ở PR \#5 thể hiện quá trình tiếp nhận phản hồi và hoàn thiện giải pháp.
+
+Ở mức kỹ thuật, các thành viên phải phối hợp để những chức năng khác nhau hoạt động trên cùng trạng thái trò chơi. Chẳng hạn, việc di chuyển, xoay và tính vị trí Ghost Piece cần dựa trên trạng thái bảng phù hợp; phần âm thanh được tổ chức trong lớp \texttt{SoundManager}; còn việc xóa hàng, cộng điểm, tăng tốc và sinh khối tiếp theo phải được kết nối trong luồng chơi chính. Những công việc này đòi hỏi nhóm phân tích mối liên hệ giữa các thành phần, kiểm tra ảnh hưởng của từng thay đổi và điều chỉnh cách tích hợp để chương trình hoạt động thống nhất.
+
+\subsection{Kỹ năng tự học, nghiên cứu và trình bày kỹ thuật}
+
+Trong quá trình mở rộng khung mã ban đầu, vận dụng thêm các kiến thức lập trình. Thể hiện qua việc chuyển cấu trúc khối sang họ lớp \texttt{Blocks} với bảy lớp dẫn xuất, sử dụng tính đa hình cho thao tác xoay và sao chép khối; đồng thời triển khai \texttt{SoundManager} với hàng đợi và luồng xử lý âm thanh riêng. Ngoài ra cũng vận dụng các kiến thức về kiểm tra va chạm, xóa hàng, tính điểm, điều chỉnh tốc độ và Ghost Piece để hoàn thiện những chức năng của trò chơi.
+
+Bên cạnh việc phát triển mã nguồn, nhóm trình bày thiết kế và cách hoạt động của chương trình trong báo cáo LaTeX thông qua bảng, sơ đồ lớp, lưu đồ và phần mô tả thuật toán. Việc diễn giải các nội dung kỹ thuật bằng lời giúp hệ thống hóa kiến thức, làm rõ vai trò của từng thành phần và giúp người đọc dễ theo dõi quá trình xây dựng sản phẩm.
+
+\subsection{Bài học kinh nghiệm}
+
+Qua đồ án, nhóm nhận thấy ngoài việc phân công rõ ràng, các thành viên còn phải duy trì trao đổi và thống nhất cách tích hợp trong suốt quá trình phát triển. Pull Request và review tạo điều kiện để kiểm tra, góp ý và điều chỉnh mã nguồn trước khi hợp nhất, trong khi Trello, Slack và Overleaf hỗ trợ theo dõi công việc, trao đổi thông tin và phối hợp hoàn thiện báo cáo.
+
+Nhóm cũng rút ra rằng cần phân biệt nhiệm vụ dự kiến với đóng góp thực tế, ghi nhận những thay đổi bằng bằng chứng cụ thể và mô tả đúng các chức năng đã được triển khai. Đây là những kinh nghiệm quan trọng mà các thành viên có thể tiếp tục vận dụng trong những đồ án nhóm tiếp theo.
+
+% ============================================================
+% CHƯƠNG 6 – ĐÁNH GIÁ VIỆC THỰC HIỆN HỢP ĐỒNG NHÓM
+% Vị trí: ngay sau \input{chuong5}, trước chương "Các kỹ năng...".
+% Cách dùng: tạo tệp chuong6.tex trên Overleaf rồi thêm dòng
+% \input{chuong6} vào main.tex. Không cần thêm package.
+% ============================================================
+\clearpage
+\begingroup
+\setlength{\emergencystretch}{3em}
+
+\section{ĐÁNH GIÁ VIỆC THỰC HIỆN HỢP ĐỒNG NHÓM}\label{sec:danhgia}
+
+Sau khi hoàn tất giai đoạn phát triển sản phẩm và bước vào hoàn thiện báo cáo, nhóm tiến hành đối chiếu toàn bộ quá trình làm việc thực tế (từ ngày 11/11 đến ngày 03/12/2026) với các cam kết đã ký trong Hợp đồng nhóm. Việc đánh giá dựa trên bằng chứng khách quan từ lịch sử GitHub, bảng quản lý Trello và kênh trao đổi Slack.
+
+\subsection{Đánh giá theo các tiêu chí trong hợp đồng nhóm}
+
+Bảng~\ref{tab:dg-tieuchi} tổng hợp mức độ hoàn thành của nhóm theo từng nhóm tiêu chí chính đã thống nhất ngay từ tuần đầu tiên.
+
+\begin{table}[H]
+\centering
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.8\hsize\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{2.3cm}|>{\hsize=1.2\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering\arraybackslash\textbf{Tiêu chí cam kết} & \textbf{Mức độ đạt} & \centering\arraybackslash\textbf{Minh chứng và nhận xét thực tế} \\ \hline
+\textbf{1. Tuân thủ tiến độ và hạn chót} & Đạt (có điều chỉnh) & Hoàn thành đầy đủ sản phẩm đúng hạn nộp cuối kỳ; tuy nhiên phần lớn tính năng bị dồn vào tuần~3 (28/11--02/12), trễ hơn mốc dự phòng nội bộ đã đề ra ngày 21/11. \\ \hline
+\textbf{2. Đóng góp mã nguồn trên GitHub} & Vượt chỉ tiêu & Đạt 64 commit trên \texttt{main} (123 commit toàn nhánh), vượt mốc tối thiểu 50 commit; cả 5/5 thành viên đều phát triển trên nhánh riêng và gộp đủ 11/11 PR (\#2--\#12), không còn PR tồn đọng. \\ \hline
+\textbf{3. Quản lý công việc trên Trello} & Đạt & Toàn bộ đầu việc được tách thẻ theo 3 cột \textit{To Do -- Doing -- Done} và gắn nhãn tuần. Ban đầu có hiểu nhầm về thao tác đánh dấu hoàn thành (22/11) nhưng đã thống nhất lại ngay theo quy trình Kanban. \\ \hline
+\textbf{4. Giao tiếp và phản hồi trên Slack} & Tốt & Các thành viên trao đổi thường xuyên, phản hồi nhanh khi có sự cố (lỗi 2FA GitHub, lỗi merge trên VS Code, khác biệt macOS/Windows, luân phiên quyền Overleaf). \\ \hline
+\textbf{5. Chất lượng sản phẩm và duyệt mã} & Tốt & Hoàn thiện đủ chức năng cốt lõi lẫn các chức năng mở rộng (bóng khối, âm thanh, menu, điểm và cấp độ). Duyệt chéo PR giúp phát hiện sớm lỗi mã cũ trước khi gộp. \\ \hline
+\textbf{6. Tinh thần hợp tác và kỷ luật chung} & Tốt & Chủ động đọc chéo báo cáo, hỗ trợ kiểm thử hộ trên Windows và điều phối lại đầu việc linh hoạt; không có thành viên bỏ việc hay vi phạm nghiêm trọng hợp đồng. \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Đánh giá mức độ thực hiện các tiêu chí trong hợp đồng nhóm}
+\label{tab:dg-tieuchi}
+\end{table}
+
+\subsection{Đánh giá mức độ đóng góp của từng thành viên}
+
+Dựa trên ba nhóm yếu tố gồm: (1) khối lượng công việc báo cáo và lập trình thực tế (Bảng~\ref{tab:phancong} và Bảng~\ref{tab:qt-thanhvien}), (2) chất lượng mã nguồn và mức độ tuân thủ quy trình Git/Trello, và (3) tinh thần hỗ trợ đồng đội, cả nhóm đã họp thống nhất mức đánh giá cho từng thành viên như Bảng~\ref{tab:dg-thanhvien}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{2.1cm}|>{\centering\arraybackslash}p{1.6cm}|}
+\hline
+\centering\arraybackslash\textbf{Thành viên} & \centering\arraybackslash\textbf{Đóng góp nổi bật} & \textbf{Xếp loại} & \textbf{Tỷ lệ (\%)} \\ \hline
+Nguyễn Thế Minh & Khởi tạo repo, duyệt mã thường xuyên; hoàn thiện xoay khối, âm thanh (21 commit, PR~\#4, \#9, \#10); viết phần giới thiệu và tài liệu tham khảo. & Hoàn thành tốt & 21\% \\ \hline
+Đinh Mạc Khải Nam & Soạn hợp đồng nhóm; xây dựng Game Over và menu (13 commit, PR~\#3, \#11); khắc phục tốt hạn chế môi trường macOS và sự cố 2FA. & Hoàn thành tốt & 19\% \\ \hline
+Lưu Chí Bảo & Viết giới thiệu, hướng dẫn chơi; hoàn thiện bóng khối và giao diện UI (11 commit, PR~\#6, \#8); kịp thời phát hiện lệch phạm vi báo cáo tuần~1. & Hoàn thành tốt & 21\% \\ \hline
+Trương Công Lĩnh & Viết hướng dẫn chơi; phối hợp hoàn thiện Game Over, hệ thống tính điểm và cấp độ (10 commit, PR~\#7, \#12); tiếp thu và chỉnh sửa nhanh khi duyệt mã. & Hoàn thành tốt & 19\% \\ \hline
+Nguyễn Thành Đạt & Soát báo cáo nhóm, theo dõi tiến độ Trello và Overleaf; dựng khung nền tảng và bổ sung khối mới (9 commit, PR~\#2, \#5). & Hoàn thành tốt & 20\% \\ \hline
+\multicolumn{3}{|c|}{\textbf{Tổng cộng}} & \textbf{100\%} \\ \hline
+\end{tabularx}
+\vspace{8pt}
+\caption{Tổng hợp đánh giá mức độ đóng góp của từng thành viên}
+\label{tab:dg-thanhvien}
+\end{table}
+
+\subsection{Thực hiện quy định và bài học rút ra}
+
+\textbf{Về việc áp dụng quy định:} Trong suốt quá trình thực hiện đồ án, cả 5 thành viên đều hoàn thành đầy đủ phần việc được giao và hỗ trợ lẫn nhau khi phát sinh vướng mắc kỹ thuật. Do đó, nhóm không có trường hợp vi phạm nghiêm trọng nào phải áp dụng hình thức kỷ luật hay trừ điểm theo hợp đồng. Những sai sót nhỏ về quy trình (như quên cập nhật trạng thái thẻ Trello, tạo PR trên nền mã chưa đồng bộ,...) đều được nhắc nhở trực tiếp trên Slack và khắc phục ngay trong ngày.
+
+\textbf{Điểm đạt được và hạn chế cần khắc phục:}
+\begin{itemize}
+    \item \textbf{Điểm làm tốt:} duy trì được tính minh bạch công việc trên cả ba công cụ (GitHub, Trello, Slack); thực hiện kiểm tra chéo mã nguồn và báo cáo trước khi gộp; linh hoạt xoay xở khi gặp sự cố kỹ thuật ngoài dự kiến.
+    \item \textbf{Hạn chế cần rút kinh nghiệm:} việc phân bổ khối lượng lập trình giữa các tuần chưa thật sự đồng đều khiến áp lực tích hợp dồn vào tuần cuối; một số quy ước thao tác công cụ (quy trình tick Trello, quy tắc \texttt{pull} nhánh \texttt{main}, quy ước đặt tên nhánh) cần được thống nhất bằng văn bản rõ ràng ngay từ buổi họp đầu tiên thay vì vừa làm vừa chỉnh.
+\end{itemize}
+
+\endgroup
+% ============================================================
+%  TÀI LIỆU THAM KHẢO
+% ============================================================
+% ============================================================
+%  TÀI LIỆU THAM KHẢO
+% ============================================================
+\clearpage
+\titleformat{name=\section,numberless}[block]
+  {\raggedright\fontsize{14pt}{21pt}\selectfont\bfseries\color{black}}
+  {}{0pt}{\MakeUppercase}
+\phantomsection
+\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{6pt}
+
+\bibitem{gomagic}
+GoMagic, ``Play Tetris Online,'' \textit{GoMagic} (phiên bản Tetris thông dụng được giảng viên minh họa). [Trực tuyến]. Địa chỉ: \url{https://gomagic.org/play-tetris/}. 
+
+\bibitem{video}
+Giảng viên môn SS004.R11, ``Video hướng dẫn cách lập trình game Tetris,'' \textit{YouTube}. [Trực tuyến]. Địa chỉ: \url{https://youtu.be/vcXaTVjdlJ0}.
+
+\bibitem{wiki}
+Wikipedia, ``Tetris,'' \textit{Wikipedia, The Free Encyclopedia}. [Trực tuyến]. Địa chỉ: \url{https://en.wikipedia.org/wiki/Tetris}. 
+
+\end{thebibliography}
+\end{document}
