@@ -1,0 +1,1066 @@
+% !TEX TS-program = xelatex
+% Build: xelatex -interaction=nonstopmode -halt-on-error bao_cao_tetris.tex
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---------- Typography & language ----------
+\usepackage{fontspec}
+\setsansfont{Noto Sans}[Scale=MatchLowercase]
+\setmonofont{Noto Sans Mono}[Scale=MatchLowercase]
+\renewcommand{\familydefault}{\sfdefault}
+
+% ---------- Packages ----------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,shadows.blur,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath,amssymb,booktabs,array,multicol}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{ragged2e}
+\usepackage{mathtools}
+
+% ---------- Palette ----------
+\definecolor{Ink}{HTML}{0B1220}
+\definecolor{InkTwo}{HTML}{111C2F}
+\definecolor{PanelBG}{HTML}{17243A}
+\definecolor{PanelBGTwo}{HTML}{1D2D46}
+\definecolor{White}{HTML}{F4F7FB}
+\definecolor{Muted}{HTML}{A9B7CA}
+\definecolor{Cyan}{HTML}{48D6E8}
+\definecolor{Mint}{HTML}{73E0B2}
+\definecolor{Amber}{HTML}{FFBE5C}
+\definecolor{Coral}{HTML}{FF7C82}
+\definecolor{Violet}{HTML}{B6A0FF}
+\definecolor{GridLine}{HTML}{34445D}
+
+% ---------- Beamer setup ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamercolor{normal text}{fg=White,bg=Ink}
+\setbeamercolor{frametitle}{fg=White,bg=Ink}
+\setbeamercolor{structure}{fg=Cyan}
+\setbeamercolor{itemize item}{fg=Cyan}
+\setbeamercolor{itemize subitem}{fg=Mint}
+\setbeamercolor{block title}{fg=White,bg=PanelBGTwo}
+\setbeamercolor{block body}{fg=White,bg=PanelBG}
+\setbeamerfont{normal text}{size=\small}
+\setbeamerfont{itemize/enumerate body}{size=\small}
+\setbeamerfont{itemize/enumerate subbody}{size=\footnotesize}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\setbeamertemplate{frametitle}{%
+  \vspace{2mm}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.65cm,dp=0.18cm,leftskip=7mm,rightskip=7mm]{frametitle}%
+    \insertframetitle
+  \end{beamercolorbox}%
+  \vspace{-1mm}\hspace{7mm}\color{Cyan}\rule{1.0cm}{1.2pt}\color{GridLine}\rule{\dimexpr\paperwidth-2.0cm\relax}{0.35pt}\vspace{1mm}%
+}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to \paperwidth{%
+    \begin{beamercolorbox}[wd=.72\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=7mm]{author in head/foot}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.28\paperwidth,ht=2.6ex,dp=1.1ex,rightskip=7mm]{date in head/foot}%
+      \hfill\color{Muted}\scriptsize \insertframenumber\,/\,\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+\setbeamercolor{author in head/foot}{bg=Ink}
+\setbeamercolor{date in head/foot}{bg=Ink}
+\setbeamertemplate{background canvas}{\color{Ink}\rule{\paperwidth}{\paperheight}}
+
+% ---------- Reusable components ----------
+\newtcolorbox{panel}[1][]{
+  enhanced, colback=PanelBG, colframe=PanelBG, coltext=White, boxrule=0pt,
+  arc=2.5mm, left=2.6mm,right=2.6mm,top=1.6mm,bottom=1.6mm,
+  before skip=0.6mm,after skip=0.6mm,
+  #1
+}
+\newtcolorbox{softpanel}[1][]{
+  enhanced, colback=PanelBGTwo, colframe=PanelBGTwo, coltext=White, boxrule=0pt,
+  arc=2.5mm, left=2.6mm,right=2.6mm,top=1.6mm,bottom=1.6mm,
+  before skip=0.6mm,after skip=0.6mm,
+  #1
+}
+\newcommand{\chip}[2]{\tikz[baseline=(n.base)]\node[rounded corners=1.3mm,inner xsep=5pt,inner ysep=2pt,fill=#1!18,text=#1,font=\bfseries\scriptsize](n){#2};}
+\newcommand{\smallmuted}[1]{{\color{Muted}\scriptsize #1}}
+\newcommand{\key}[1]{{\color{Cyan}\bfseries #1}}
+\newcommand{\good}[1]{{\color{Mint}\bfseries #1}}
+\newcommand{\warn}[1]{{\color{Amber}\bfseries #1}}
+\newcommand{\bad}[1]{{\color{Coral}\bfseries #1}}
+\newcommand{\code}[1]{{\ttfamily\small #1}}
+\newcommand{\minihead}[1]{\vspace{1mm}{\color{Cyan}\bfseries\small #1}\par\vspace{0.8mm}}
+\newcommand{\tetracell}[3]{\filldraw[draw=Ink,rounded corners=0.5pt,fill=#3] (#1,#2) rectangle ++(0.88,0.88);}
+
+\lstdefinestyle{cppstyle}{
+  language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{Cyan}\bfseries,
+  commentstyle=\color{Muted}\itshape,stringstyle=\color{Mint},
+  showstringspaces=false,breaklines=true,columns=fullflexible,
+  backgroundcolor=\color{InkTwo},frame=single,rulecolor=\color{GridLine},
+  xleftmargin=2mm,xrightmargin=2mm,aboveskip=1mm,belowskip=1mm
+}
+\lstdefinestyle{shellstyle}{
+  basicstyle=\ttfamily\small,showstringspaces=false,
+  backgroundcolor=\color{InkTwo},frame=single,rulecolor=\color{GridLine},
+  xleftmargin=2mm,xrightmargin=2mm,aboveskip=1mm,belowskip=1mm
+}
+
+\title{TETRIS CONSOLE}
+\subtitle{Trò chơi xếp gạch bằng C++ và lập trình hướng đối tượng}
+\author{Nhóm 08}
+\institute{Học phần SS004 -- Đồ án cuối kỳ}
+\date{2026}
+
+\begin{document}
+
+% ================================================================
+% 1. COVER
+% ================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Ink] (current page.south west) rectangle (current page.north east);
+  \fill[InkTwo] ([xshift=0.48\paperwidth]current page.south west) rectangle (current page.north east);
+  \fill[Cyan] (current page.north west) rectangle ([yshift=-2.2mm]current page.north east);
+  \node[anchor=north east,text=Muted,font=\scriptsize] at ([xshift=-7mm,yshift=-7mm]current page.north east) {SS004  /  FINAL PROJECT};
+\end{tikzpicture}
+\vspace{8mm}
+\begin{columns}[T,onlytextwidth]
+  \column{0.56\textwidth}
+    {\chip{Mint}{C++17}\hspace{2mm}\chip{Cyan}{OOP}\hspace{2mm}\chip{Amber}{CONSOLE}}\\[6mm]
+    {\fontsize{34}{39}\selectfont\bfseries\color{White}TETRIS\\[1mm]CONSOLE}\par
+    \vspace{3mm}
+    {\color{Cyan}\rule{1.25cm}{2pt}}\\[3mm]
+    {\Large\color{White}Trò chơi xếp gạch kinh điển\\được triển khai bằng C++ và OOP}\par
+    \vspace{8mm}
+    {\color{Muted}\normalsize ĐỒ ÁN CUỐI KỲ -- HỌC PHẦN SS004}\par
+    \vspace{2mm}
+    {\color{White}\bfseries Nhóm 08}\par
+    \vspace{1mm}
+    {\color{Muted}\small Năm học 2026}\par
+
+  \column{0.44\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.35]
+      % board frame 10 x 18
+      \fill[PanelBG] (-0.25,-0.25) rectangle (10.25,18.25);
+      \draw[GridLine,line width=0.5pt] (0,0) grid (10,18);
+      \draw[Cyan,line width=1.6pt,rounded corners=1pt] (0,0) rectangle (10,18);
+      % fixed blocks at the bottom
+      \foreach \x/\y in {0/0,1/0,2/0,3/0,4/0,6/0,7/0,8/0,9/0,0/1,1/1,2/1,5/1,6/1,7/1,8/1,9/1,0/2,3/2,4/2,5/2,8/2,9/2,0/3,1/3,4/3,5/3,6/3,9/3} {
+        \filldraw[draw=Ink,fill=Violet,rounded corners=1pt] (\x+0.04,\y+0.04) rectangle ++(0.92,0.92);
+      }
+      % current T piece
+      \foreach \x/\y in {4/10,3/11,4/11,5/11} {
+        \filldraw[draw=Ink,fill=Cyan,rounded corners=1pt] (\x+0.04,\y+0.04) rectangle ++(0.92,0.92);
+      }
+      % ghost T outline
+      \foreach \x/\y in {4/4,3/5,4/5,5/5} {
+        \draw[Mint,dashed,line width=1.4pt,rounded corners=1pt] (\x+0.08,\y+0.08) rectangle ++(0.84,0.84);
+      }
+      % floating orange piece
+      \foreach \x/\y in {7/14,6/15,7/15,8/15} {
+        \filldraw[draw=Ink,fill=Amber,rounded corners=1pt] (\x+0.04,\y+0.04) rectangle ++(0.92,0.92);
+      }
+    \end{tikzpicture}
+    \vspace{2mm}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 2. OVERVIEW
+% ================================================================
+\begin{frame}[shrink=8]{01  /  Tổng quan đồ án}
+\begin{columns}[T,onlytextwidth]
+  \column{0.58\textwidth}
+    \begin{panel}
+      {\Large\bfseries\color{White}Bài toán}\par\vspace{2mm}
+      Xây dựng trò chơi Tetris chạy trực tiếp trên Windows Console. Người chơi điều khiển các khối tetromino rơi xuống, sắp xếp để lấp đầy hàng ngang và tối ưu điểm số.
+    \end{panel}
+    \vspace{2mm}
+    \begin{panel}
+      {\Large\bfseries\color{White}Mục tiêu kỹ thuật}\par\vspace{2mm}
+      \begin{itemize}\setlength\itemsep{2.5mm}
+        \item Vận dụng lớp, kế thừa, đóng gói và \key{đa hình} trong C++.
+        \item Xử lý di chuyển, xoay khối và kiểm tra va chạm.
+        \item Tổ chức vòng lặp game, tính điểm và tăng độ khó.
+        \item Tạo giao diện console có thông tin trực quan và âm thanh.
+      \end{itemize}
+    \end{panel}
+  \column{0.42\textwidth}
+    \begin{softpanel}
+      \minihead{THÔNG SỐ CỐT LÕI}
+      \begin{tikzpicture}
+        \node[anchor=west,text=Muted,font=\small] at (0,1.7) {Ngôn ngữ};
+        \node[anchor=east,text=White,font=\bfseries] at (4.4,1.7) {C++17+};
+        \draw[GridLine] (0,1.43)--(4.4,1.43);
+        \node[anchor=west,text=Muted,font=\small] at (0,1.08) {Bàn chơi nội bộ};
+        \node[anchor=east,text=Cyan,font=\bfseries] at (4.4,1.08) {20 $\times$ 15};
+        \draw[GridLine] (0,0.82)--(4.4,0.82);
+        \node[anchor=west,text=Muted,font=\small] at (0,0.47) {Loại khối};
+        \node[anchor=east,text=Mint,font=\bfseries] at (4.4,0.47) {7 tetromino};
+        \draw[GridLine] (0,0.21)--(4.4,0.21);
+        \node[anchor=west,text=Muted,font=\small] at (0,-0.14) {Nhịp rơi đầu};
+        \node[anchor=east,text=Amber,font=\bfseries] at (4.4,-0.14) {500 ms};
+      \end{tikzpicture}
+    \end{softpanel}
+    \vspace{2mm}
+    \begin{panel}
+      \minihead{ĐỊNH HƯỚNG THIẾT KẾ}
+      \centering
+      \Large\color{Cyan}\bfseries OOP + Game Loop + Console UI
+      \vspace{1mm}
+      \smallmuted{Tách biệt mô hình khối, luật chơi và phần hiển thị.}
+    \end{panel}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 3. GAMEPLAY
+% ================================================================
+\begin{frame}[shrink=8]{02  /  Luật chơi và phạm vi chức năng}
+\begin{columns}[T,onlytextwidth]
+  \column{0.48\textwidth}
+    \begin{panel}
+      \minihead{VÒNG LẶP TRẢI NGHIỆM}
+      \begin{enumerate}\setlength\itemsep{3mm}
+        \item Một khối ngẫu nhiên xuất hiện ở phía trên.
+        \item Người chơi dịch chuyển hoặc xoay khối để chọn vị trí.
+        \item Khối tự rơi theo nhịp thời gian; khi không thể đi xuống, khối được cố định.
+        \item Hàng đầy được xóa, điểm số và tốc độ được cập nhật.
+        \item Sinh khối tiếp theo; kết thúc khi vị trí sinh khối bị chiếm.
+      \end{enumerate}
+    \end{panel}
+  \column{0.52\textwidth}
+    \begin{softpanel}
+      \minihead{CÁC TÍNH NĂNG ĐÃ CÓ TRONG MÃ NGUỒN}
+      \begin{columns}[T,onlytextwidth]
+        \column{0.5\textwidth}
+          \begin{itemize}\setlength\itemsep{2mm}
+            \item Di chuyển và xoay khối
+            \item Kiểm tra va chạm
+            \item Ghost Piece
+            \item Xem trước khối kế tiếp
+          \end{itemize}
+        \column{0.5\textwidth}
+          \begin{itemize}\setlength\itemsep{2mm}
+            \item Xóa hàng và tính điểm
+            \item Tăng tốc theo tiến độ
+            \item Tạm dừng / tiếp tục
+            \item Game Over và âm báo
+          \end{itemize}
+      \end{columns}
+      \vspace{2mm}\color{GridLine}\hrule\vspace{2mm}
+      \smallmuted{Phạm vi: ứng dụng console trên Windows; chưa phải game đồ họa đa nền tảng.}
+    \end{softpanel}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 4. PIECES
+% ================================================================
+\begin{frame}[shrink=8]{03  /  Bảy loại khối tetromino}
+\begin{panel}
+  Mỗi khối gồm 4 ô vuông. Mã nguồn biểu diễn hình dạng bằng ma trận ký tự \code{shape[4][4]} và tạo đối tượng tương ứng thông qua hàm \code{createBlock()}.
+\end{panel}
+\vspace{3mm}
+\centering
+\begin{tikzpicture}[scale=0.62]
+  % I
+  \begin{scope}[shift={(0,0)}]
+    \foreach \x in {0,1,2,3}{\tetracell{\x}{0}{Cyan}}
+    \node[text=White,font=\bfseries] at (1.5,-0.55) {I};
+  \end{scope}
+  % O
+  \begin{scope}[shift={(5,0)}]
+    \foreach \x/\y in {0/0,1/0,0/1,1/1}{\tetracell{\x}{\y}{Amber}}
+    \node[text=White,font=\bfseries] at (0.9,-0.55) {O};
+  \end{scope}
+  % T
+  \begin{scope}[shift={(9,0)}]
+    \foreach \x/\y in {1/1,0/0,1/0,2/0}{\tetracell{\x}{\y}{Violet}}
+    \node[text=White,font=\bfseries] at (0.9,-0.55) {T};
+  \end{scope}
+  % S
+  \begin{scope}[shift={(13,0)}]
+    \foreach \x/\y in {1/1,2/1,0/0,1/0}{\tetracell{\x}{\y}{Mint}}
+    \node[text=White,font=\bfseries] at (0.9,-0.55) {S};
+  \end{scope}
+  % Z
+  \begin{scope}[shift={(0,-3.25)}]
+    \foreach \x/\y in {0/1,1/1,1/0,2/0}{\tetracell{\x}{\y}{Coral}}
+    \node[text=White,font=\bfseries] at (0.9,-0.55) {Z};
+  \end{scope}
+  % J
+  \begin{scope}[shift={(5,-3.25)}]
+    \foreach \x/\y in {0/1,0/0,1/0,2/0}{\tetracell{\x}{\y}{Cyan}}
+    \node[text=White,font=\bfseries] at (0.9,-0.55) {J};
+  \end{scope}
+  % L
+  \begin{scope}[shift={(9,-3.25)}]
+    \foreach \x/\y in {2/1,0/0,1/0,2/0}{\tetracell{\x}{\y}{Amber}}
+    \node[text=White,font=\bfseries] at (0.9,-0.55) {L};
+  \end{scope}
+\end{tikzpicture}
+\vspace{1mm}
+\begin{columns}[T,onlytextwidth]
+  \column{0.48\textwidth}
+    \begin{panel}
+      \key{Cơ chế xoay}\par
+      \small Khối I sử dụng ma trận $4\times4$; các khối T, S, Z, J, L sử dụng vùng $3\times3$; khối O không thay đổi khi xoay.
+    \end{panel}
+  \column{0.52\textwidth}
+    \begin{panel}
+      \key{Cơ chế sinh khối}\par
+      \small Chỉ số ngẫu nhiên trong khoảng $0\ldots6$ được ánh xạ tới một lớp cụ thể bởi \code{createBlock(idx)}.
+    \end{panel}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 5. OOP ARCHITECTURE
+% ================================================================
+\begin{frame}[shrink=8]{04  /  Thiết kế hướng đối tượng}
+\begin{columns}[T,onlytextwidth]
+  \column{0.56\textwidth}
+    \centering
+    \begin{tikzpicture}[
+      cls/.style={rounded corners=1.4mm,draw=GridLine,fill=PanelBG,text=White,align=center,minimum width=8.8mm,minimum height=6.5mm,inner xsep=1pt,font=\tiny},
+      base/.style={rounded corners=2mm,draw=Cyan,line width=1.1pt,fill=PanelBGTwo,text=White,align=center,text width=3.55cm,minimum height=9mm,font=\bfseries\scriptsize},
+      arr/.style={-{Triangle[length=1.5mm]},draw=Muted,line width=0.7pt}
+    ]
+      \node[base] (b) at (0,1.65) {Blocks (abstract)\\\scriptsize rotate() / clone() / getCell()};
+      \coordinate (hub) at (0,0.75);
+      \draw[draw=Muted,line width=0.7pt] (b.south) -- (hub);
+      \draw[draw=Muted,line width=0.7pt] (-3.05,0.75) -- (3.05,0.75);
+      \node[cls] (i) at (-3.05,-0.05) {BlockI};
+      \node[cls] (o) at (-2.03,-0.05) {BlockO};
+      \node[cls] (t) at (-1.02,-0.05) {BlockT};
+      \node[cls] (s) at (0,-0.05) {BlockS};
+      \node[cls] (z) at (1.02,-0.05) {BlockZ};
+      \node[cls] (j) at (2.03,-0.05) {BlockJ};
+      \node[cls] (l) at (3.05,-0.05) {BlockL};
+      \foreach \n in {i,o,t,s,z,j,l}{\draw[draw=Muted,line width=0.7pt] (\n.north) -- (\n.north |- 0,0.75);}
+      \draw[arr] (hub) -- (b.south);
+      \node[font=\scriptsize,text=Muted] at (0,-0.62) {7 lớp cụ thể kế thừa từ Blocks};
+    \end{tikzpicture}
+  \column{0.44\textwidth}
+    \begin{panel}
+      \minihead{LỚP CƠ SỞ \code{Blocks}}
+      \begin{itemize}\setlength\itemsep{2mm}
+        \item Lưu hình dạng khối trong ma trận 4 x 4.
+        \item Khai báo \code{rotate()} và \code{clone()} là hàm ảo thuần túy.
+        \item Cung cấp \code{getCell(i,j)} để truy vấn ô.
+      \end{itemize}
+    \end{panel}
+    \vspace{2mm}
+    \begin{softpanel}
+      \minihead{ĐA HÌNH TẠI THỜI ĐIỂM CHẠY}
+      \small Con trỏ \code{Blocks* curBlock} có thể trỏ tới bất kỳ lớp khối cụ thể nào. Lời gọi \code{rotate()} được phân giải theo kiểu thực của đối tượng.
+    \end{softpanel}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 6. POLYMORPHISM / ROTATION
+% ================================================================
+\begin{frame}[shrink=8]{05  /  Cơ chế xoay khối và đa hình}
+\begin{columns}[T,onlytextwidth]
+  \column{0.48\textwidth}
+    \begin{panel}
+      \minihead{PHÉP XOAY MA TRẬN 90$^\circ$ THEO CHIỀU KIM ĐỒNG HỒ}
+      Với vùng vuông kích thước $n\times n$, phần tử cũ ở $(n-1-j,i)$ được đưa tới vị trí mới $(i,j)$:
+      \[
+        A'_{i,j}=A_{n-1-j,\,i}
+      \]
+      \small Mã nguồn dùng một ma trận tạm để tránh ghi đè dữ liệu khi xoay.
+    \end{panel}
+    \vspace{2mm}
+    \begin{panel}
+      \minihead{KÍCH THƯỚC THEO LOẠI KHỐI}
+      \begin{tabular}{@{}ll@{}}
+        \textcolor{Cyan}{I} & $n=4$\\
+        \textcolor{Violet}{T, S, Z, J, L} & $n=3$\\
+        \textcolor{Amber}{O} & Không xoay
+      \end{tabular}
+    \end{panel}
+  \column{0.52\textwidth}
+    \begin{softpanel}
+      \minihead{QUY TRÌNH XOAY AN TOÀN}
+      \centering
+      \begin{tikzpicture}[
+        node distance=4mm,
+        rotstep/.style={rounded corners=1.8mm,fill=PanelBG,text=White,draw=GridLine,minimum width=4.6cm,minimum height=7mm,align=center,font=\small},
+        arr/.style={-{Latex[length=2mm]},draw=Cyan,line width=1pt}
+      ]
+        \node[rotstep] (a) {1. Sao chép khối bằng \code{clone()}};
+        \node[rotstep,below=of a] (b) {2. Gọi \code{rotate()} trên bản sao};
+        \node[rotstep,below=of b] (c) {3. Kiểm tra biên và ô đã chiếm};
+        \node[rotstep,below=of c,draw=Mint] (d) {4. Hợp lệ: thay khối hiện tại};
+        \node[rotstep,below=of d,draw=Coral] (e) {Không hợp lệ: hủy bản sao};
+        \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+        \draw[arr] (c)--(d);
+        \draw[arr] (c.east) -- ++(0.35,0) |- (e.east);
+      \end{tikzpicture}
+    \end{softpanel}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 7. BOARD / COLLISION
+% ================================================================
+\begin{frame}[shrink=8]{06  /  Bàn chơi và kiểm tra va chạm}
+\begin{columns}[T,onlytextwidth]
+  \column{0.4\textwidth}
+    \centering
+    \begin{tikzpicture}[scale=0.34]
+      \fill[PanelBG] (0,0) rectangle (10,16);
+      \draw[GridLine] (0,0) grid (10,16);
+      \draw[Cyan,line width=1.2pt] (0,0) rectangle (10,16);
+      \foreach \x/\y in {0/0,1/0,2/0,3/0,4/0,5/0,6/0,7/0,8/0,9/0,0/1,1/1,2/1,5/1,6/1,7/1,8/1,9/1,0/2,3/2,4/2,5/2,8/2,9/2,0/3,1/3,4/3,5/3,6/3,9/3} {\fill[Violet] (\x+0.04,\y+0.04) rectangle ++(0.92,0.92);}
+      \foreach \x/\y in {4/8,3/9,4/9,5/9} {\fill[Cyan] (\x+0.04,\y+0.04) rectangle ++(0.92,0.92);}
+      \foreach \x/\y in {4/4,3/5,4/5,5/5} {\draw[Mint,dashed,line width=1.3pt] (\x+0.12,\y+0.12) rectangle ++(0.76,0.76);}
+    \end{tikzpicture}
+    \vspace{1mm}
+    {\color{Muted}\scriptsize Minh họa khối đang rơi, bóng dự kiến và khối đã cố định}
+  \column{0.6\textwidth}
+    \begin{panel}
+      \minihead{BIỂU DIỄN BÀN CHƠI}
+      \begin{itemize}\setlength\itemsep{2mm}
+        \item Mảng \code{board[H][W]} với $H=20$, $W=15$.
+        \item Hàng cuối và hai cột biên được dùng làm tường/đáy.
+        \item Khối đang rơi được ánh xạ từ ma trận riêng lên tọa độ $(x,y)$.
+      \end{itemize}
+    \end{panel}
+    \vspace{2mm}
+    \begin{softpanel}
+      \minihead{ĐIỀU KIỆN DI CHUYỂN}
+      Một thao tác được chấp nhận khi mọi ô khác rỗng của khối:
+      \begin{itemize}\setlength\itemsep{1mm}
+        \item Không vượt qua tường hoặc đáy bàn chơi.
+        \item Không trùng với ô đã được cố định trên bàn.
+      \end{itemize}
+      \smallmuted{Các hàm chính: \code{canMove()}, \code{canRotate()}, \code{canSpawnCurrentBlock()}.}
+    \end{softpanel}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 8. GHOST + RENDER
+% ================================================================
+\begin{frame}[shrink=8]{07  /  Ghost Piece và cập nhật giao diện}
+\begin{columns}[T,onlytextwidth]
+  \column{0.5\textwidth}
+    \begin{panel}
+      \minihead{GHOST PIECE -- DỰ ĐOÁN VỊ TRÍ CHẠM ĐÁY}
+      \small
+      Bắt đầu với độ dịch $dy=0$. Tiếp tục tăng $dy$ khi khối vẫn có thể đi xuống:
+      \[
+        \texttt{while canMove(0,dy+1): }dy\mathrel{++}
+      \]
+      Vị trí bóng cuối cùng:
+      \[
+        y_{ghost}=y+dy
+      \]
+      \small Mục đích: cung cấp gợi ý vị trí hạ cánh, không thay đổi trạng thái bàn chơi.
+    \end{panel}
+  \column{0.5\textwidth}
+    \begin{softpanel}
+      \minihead{THÔNG TIN TRÊN PANEL CONSOLE}
+      \begin{itemize}\setlength\itemsep{2mm}
+        \item Điểm hiện tại và tổng số hàng đã xóa.
+        \item Nhịp rơi hiện tại (milliseconds).
+        \item Trạng thái: đang chạy, tạm dừng hoặc thua.
+        \item Hình xem trước khối kế tiếp.
+        \item Nhắc phím điều khiển tương ứng.
+      \end{itemize}
+    \end{softpanel}
+    \vspace{2mm}
+    \begin{panel}
+      \minihead{KỸ THUẬT HIỂN THỊ}
+      \small Di chuyển con trỏ về góc trên trái và vẽ lại khung hình tại chỗ; ẩn con trỏ nhấp nháy trong lúc chơi và khôi phục khi thoát.
+    \end{panel}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 9. GAME LOOP
+% ================================================================
+\begin{frame}[shrink=2]{08  /  Luồng xử lý chính của trò chơi}
+\centering
+\begin{tikzpicture}[
+  proc/.style={rounded corners=2mm,draw=GridLine,fill=PanelBG,text=White,minimum width=2.05cm,minimum height=12mm,align=center,font=\scriptsize},
+  procWide/.style={rounded corners=2mm,draw=GridLine,fill=PanelBGTwo,text=White,minimum width=2.35cm,minimum height=12mm,align=center,font=\scriptsize},
+  arr/.style={-{Latex[length=2mm]},draw=Cyan,line width=1pt}
+]
+  \node[proc] (init) at (0,0) {Khởi tạo\\console + board};
+  \node[proc] (input) at (2.55,0) {Đọc phím\\di chuyển / xoay};
+  \node[proc] (tick) at (5.10,0) {Timer\\đến nhịp rơi?};
+  \node[proc] (move) at (7.65,0) {Thử đi xuống\\kiểm tra va chạm};
+  \node[procWide] (lock) at (10.35,0) {Chạm đáy: cố định\\xóa hàng + tính điểm};
+  \node[proc] (spawn) at (13.10,0) {Sinh khối mới\\kiểm tra Game Over};
+  \node[procWide,draw=Mint] (render) at (7.65,-2.0) {Tính Ghost Piece\\ghép khối + vẽ màn hình};
+  \draw[arr] (init)--(input);
+  \draw[arr] (input)--(tick);
+  \draw[arr] (tick)--node[above,font=\tiny,text=Muted]{Có} (move);
+  \draw[arr] (move)--node[above,font=\tiny,text=Muted]{Không thể xuống} (lock);
+  \draw[arr] (lock)--(spawn);
+  \draw[arr] (move.south) -- ++(0,-0.65) -| node[pos=0.25,left,font=\tiny,text=Muted]{Còn đi được} (render.west);
+  \draw[arr] (spawn.south) -- ++(0,-0.45) -| (render.east);
+  \draw[arr] (render.west) -- ++(-1.35,0) |- (input.south);
+  \node[font=\scriptsize,text=Muted,above=2mm of tick] {Nếu chưa đến nhịp: tiếp tục đọc input};
+\end{tikzpicture}
+\vspace{2mm}
+\smallmuted{Vòng lặp thực tế cập nhật bộ đếm theo bước 50 ms; trạng thái tạm dừng không tăng bộ đếm rơi.}
+\end{frame}
+
+% ================================================================
+% 10. SCORE + SPEED
+% ================================================================
+\begin{frame}[shrink=8]{09  /  Tính điểm và tăng độ khó}
+\begin{columns}[T,onlytextwidth]
+  \column{0.49\textwidth}
+    \begin{panel}
+      \minihead{ĐIỂM THEO SỐ HÀNG ĐƯỢC XÓA}
+      \centering
+      \begin{tabular}{>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}}
+        \toprule
+        \textcolor{Muted}{Số hàng} & \textcolor{Muted}{Điểm}\\
+        \midrule
+        1 & \textcolor{Cyan}{\bfseries 100}\\
+        2 & \textcolor{Mint}{\bfseries 300}\\
+        3 & \textcolor{Amber}{\bfseries 500}\\
+        4 & \textcolor{Violet}{\bfseries 800}\\
+        \bottomrule
+      \end{tabular}
+      \vspace{3mm}
+      \smallmuted{Các trường hợp khác không cộng điểm. Tổng điểm được cộng vào biến \code{score}.}
+    \end{panel}
+  \column{0.51\textwidth}
+    \begin{softpanel}
+      \minihead{TỐC ĐỘ RƠI}
+      \begin{center}
+        {\fontsize{30}{32}\selectfont\bfseries\color{Cyan}500 ms}\\[-1mm]
+        {\color{Muted}\scriptsize Nhịp rơi ban đầu}
+      \end{center}
+      \vspace{1mm}
+      \[
+        v_{new}=\max(150,\;v_{old}-50\times L)
+      \]
+      \small Trong đó $L$ là số hàng vừa xóa; tốc độ rơi được biểu diễn bằng khoảng thời gian giữa hai lần rơi.
+      \vspace{1mm}
+      \begin{center}
+        \chip{Amber}{GIỚI HẠN NHANH NHẤT: 150 ms}
+      \end{center}
+    \end{softpanel}
+\end{columns}
+\vspace{3mm}
+\begin{panel}
+  \key{Ý nghĩa thiết kế:} người chơi xóa được nhiều hàng hơn sẽ nhận nhiều điểm hơn và trò chơi tăng nhịp dần, tạo áp lực theo tiến độ.
+\end{panel}
+\end{frame}
+
+% ================================================================
+% 11. SOUND THREAD
+% ================================================================
+\begin{frame}[shrink=8]{10  /  Âm thanh và xử lý đa luồng}
+\begin{columns}[T,onlytextwidth]
+  \column{0.52\textwidth}
+    \begin{panel}
+      \minihead{KIẾN TRÚC SOUND MANAGER}
+      \centering
+      \begin{tikzpicture}[
+        node distance=5mm,
+        n/.style={rounded corners=2mm,draw=GridLine,fill=PanelBGTwo,text=White,align=center,minimum width=4.4cm,minimum height=8mm,font=\small},
+        a/.style={-{Latex[length=2mm]},draw=Cyan,line width=1pt}
+      ]
+        \node[n] (game) {Game Loop gọi \code{play(effect)}};
+        \node[n,below=of game] (queue) {Queue \code{SoundRequest}};
+        \node[n,below=of queue] (worker) {Worker thread chờ tín hiệu};
+        \node[n,below=of worker,draw=Mint] (beep) {Phát \code{Beep()} theo hiệu ứng};
+        \draw[a] (game)--(queue); \draw[a] (queue)--(worker); \draw[a] (worker)--(beep);
+      \end{tikzpicture}
+      \vspace{2mm}
+      \smallmuted{Các thành phần đồng bộ: \code{mutex}, \code{condition\_variable}, queue và worker thread.}
+    \end{panel}
+  \column{0.48\textwidth}
+    \begin{softpanel}
+      \minihead{CÁC SỰ KIỆN ÂM THANH}
+      \begin{tabular}{@{}ll@{}}
+        \textcolor{Cyan}{Rotate} & Xoay khối\\[2mm]
+        \textcolor{Amber}{Lock} & Khối chạm đáy / cố định\\[2mm]
+        \textcolor{Mint}{LineClear} & Xóa một hoặc nhiều hàng\\[2mm]
+        \textcolor{Coral}{GameOver} & Kết thúc trò chơi
+      \end{tabular}
+    \end{softpanel}
+    \vspace{2mm}
+    \begin{panel}
+      \minihead{LỢI ÍCH}
+      \small Tách phát âm thanh khỏi luồng xử lý chính giúp vòng lặp game không phải trực tiếp chờ từng hiệu ứng. Hàng đợi giúp xử lý yêu cầu theo thứ tự.
+    \end{panel}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 12. CONTROLS & TECH
+% ================================================================
+\begin{frame}[shrink=8]{11  /  Điều khiển và công nghệ sử dụng}
+\begin{columns}[T,onlytextwidth]
+  \column{0.5\textwidth}
+    \begin{panel}
+      \minihead{BẢNG ĐIỀU KHIỂN}
+      \begin{tabular}{@{}p{2.0cm}p{4.2cm}@{}}
+        \toprule
+        \textcolor{Muted}{Phím} & \textcolor{Muted}{Chức năng}\\
+        \midrule
+        $\leftarrow$ / A & Sang trái\\
+        $\rightarrow$ / D & Sang phải\\
+        $\downarrow$ / S / X & Đi xuống nhanh\\
+        $\uparrow$ / W & Xoay 90$^\circ$\\
+        P & Tạm dừng / tiếp tục\\
+        R & Tiếp tục\\
+        Q & Thoát\\
+        \bottomrule
+      \end{tabular}
+    \end{panel}
+  \column{0.5\textwidth}
+    \begin{softpanel}
+      \minihead{THƯ VIỆN / API CHÍNH}
+      \begin{itemize}\setlength\itemsep{2mm}
+        \item \code{iostream}, \code{string}: nhập xuất và chuỗi.
+        \item \code{conio.h}: đọc phím không cần Enter (\code{kbhit()}, \code{getch()}).
+        \item \code{windows.h}: console, thời gian chờ và \code{Beep()}.
+        \item \code{thread}, \code{mutex}, \code{queue}, \code{condition\_variable}: xử lý âm thanh bất đồng bộ.
+        \item Chuẩn biên dịch: C++17 trở lên.
+      \end{itemize}
+    \end{softpanel}
+    \vspace{2mm}
+\end{columns}
+\end{frame}
+
+% ================================================================
+% 13. BUILD & TEST
+% ================================================================
+\begin{frame}[shrink=8]{12  /  Biên dịch, chạy và kiểm thử}
+\begin{columns}[T,onlytextwidth]
+  \column{0.48\textwidth}
+    \begin{panel}
+      \minihead{MÔI TRƯỜNG / CÁCH CHẠY}
+      \begin{itemize}\setlength\itemsep{2mm}
+        \item Hệ điều hành: Windows.
+        \item Trình biên dịch: g++ (C++17+).
+        \item Tệp chương trình: \code{Tetris.cpp}.
+      \end{itemize}
+      \vspace{2mm}
+      {\color{Muted}\scriptsize Biên dịch:}\par
+      {\color{Cyan}\ttfamily\scriptsize g++ -std=c++17 Tetris.cpp -o Tetris.exe -pthread}\par
+      \vspace{1mm}
+      {\color{Muted}\scriptsize Chạy:}\par
+      {\color{Cyan}\ttfamily\scriptsize .\textbackslash Tetris.exe}\par
+      \smallmuted{Lệnh được ghi trong README của repository.}
+    \end{panel}
+  \column{0.52\textwidth}
+    \begin{softpanel}
+      \minihead{KỊCH BẢN KIỂM THỬ ĐỀ XUẤT}
+      \begin{tabular}{@{}p{2.0cm}p{4.1cm}@{}}
+        \toprule
+        \textcolor{Muted}{Tình huống} & \textcolor{Muted}{Kết quả mong đợi}\\
+        \midrule
+        Di chuyển & Khối không xuyên tường / khối khác\\[1mm]
+        Xoay & Chỉ cập nhật nếu vị trí mới hợp lệ\\[1mm]
+        Xóa hàng & Hàng đầy biến mất, hàng trên dịch xuống\\[1mm]
+        Tăng tốc & Nhịp rơi giảm nhưng không dưới 150 ms\\[1mm]
+        Tạm dừng & Khối không tự rơi khi đang pause\\[1mm]
+        Game Over & Không sinh được khối mới thì báo thua\\
+        \bottomrule
+      \end{tabular}
+    \end{softpanel}
+    \vspace{1mm}
+    {\color{Muted}\tiny Lưu ý: repository không kèm báo cáo kết quả benchmark hoặc bộ test tự động; bảng trên là checklist dùng khi demo/đánh giá.}
+\end{columns}
+\end{frame}
+
+
+% ================================================================
+% 14. TEAM WORKFLOW / COLLABORATION
+% ================================================================
+\begin{frame}[shrink=7]{13  /  Quy trình làm việc và phối hợp nhóm}
+\begin{center}
+\begin{tikzpicture}[
+  stage/.style={rounded corners=2mm,draw=GridLine,fill=PanelBG,text=White,align=center,
+    minimum width=2.35cm,minimum height=15mm,font=\scriptsize},
+  arr/.style={-{Latex[length=2mm]},draw=Cyan,line width=1pt}
+]
+  \node[stage] (s1) at (0,0) {\textbf{1. Trello}\\[1mm]Thẻ việc / người nhận};
+  \node[stage] (s2) at (3.15,0) {\textbf{2. Git branch}\\[1mm]Code / commit nhỏ};
+  \node[stage] (s3) at (6.30,0) {\textbf{3. Pull Request}\\[1mm]Review chéo};
+  \node[stage] (s4) at (9.45,0) {\textbf{4. Merge main}\\[1mm]Tích hợp / kiểm tra};
+  \node[stage,draw=Mint] (s5) at (12.60,0) {\textbf{5. Overleaf}\\[1mm]Báo cáo / nộp bài};
+  \draw[arr] (s1)--(s2); \draw[arr] (s2)--(s3); \draw[arr] (s3)--(s4); \draw[arr] (s4)--(s5);
+\end{tikzpicture}
+\end{center}
+\vspace{2mm}
+\begin{columns}[T,onlytextwidth]
+  \column{0.51\textwidth}
+    \begin{panel}
+      \minihead{CÁCH NHÓM TỔ CHỨC CÔNG VIỆC}
+      \begin{itemize}\setlength\itemsep{1.2mm}\small
+        \item Trello: mỗi nhiệm vụ là một card, có người phụ trách, người review và hạn hoàn thành; theo dõi qua To Do / Doing / Done.
+        \item Git: mỗi người làm trên nhánh riêng; không push trực tiếp lên \code{main}; commit nhỏ, thông điệp rõ nghĩa.
+        \item Pull Request: thành viên khác kiểm tra logic và định dạng trước khi gộp vào nhánh chính.
+        \item Overleaf: mỗi người cập nhật phần báo cáo của mình; các thành viên đọc chéo và góp ý.
+      \end{itemize}
+    \end{panel}
+  \column{0.49\textwidth}
+    \begin{softpanel}
+      \minihead{GIAO TIẾP VÀ ĐIỀU PHỐI}
+      \begin{itemize}\setlength\itemsep{1.2mm}\small
+        \item Slack là kênh trao đổi hằng ngày; tin nhắn liên quan công việc cần được phản hồi trong 24 giờ.
+        \item Quyết định thông thường: tối thiểu 3/5 đồng ý; quyết định quan trọng: tối thiểu 4/5.
+        \item Người ghi biên bản họp luân phiên: Đạt $\rightarrow$ Nam $\rightarrow$ Bảo $\rightarrow$ Lĩnh $\rightarrow$ Minh.
+        \item Đạt phụ trách gửi link Overleaf; hai thành viên khác xác nhận đã nộp thành công.
+      \end{itemize}
+    \end{softpanel}
+\end{columns}
+\vspace{1mm}
+\end{frame}
+
+% ================================================================
+% 15. CLASS / LOGICAL MODULE ARCHITECTURE
+% ================================================================
+\begin{frame}{14  /  Các class và module logic trong game}
+\begin{columns}[T,onlytextwidth]
+  \column{0.57\textwidth}
+    \begin{panel}
+      \minihead{KẾ THỪA VÀ ĐA HÌNH}
+      \begin{center}
+        {\large\chip{Cyan}{Blocks (abstract)}}\\[2mm]
+        \chip{Mint}{BlockI}\hspace{1mm}\chip{Mint}{BlockO}\hspace{1mm}\chip{Mint}{BlockT}\hspace{1mm}\chip{Mint}{BlockS}\\[1.5mm]
+        \chip{Mint}{BlockZ}\hspace{1mm}\chip{Mint}{BlockJ}\hspace{1mm}\chip{Mint}{BlockL}
+      \end{center}
+      \small
+      \code{Blocks} khai báo \code{rotate()}, \code{clone()}, \code{getCell()}. Bảy lớp con cài đặt hình dạng riêng; \code{BlockO} không xoay, \code{BlockI} xoay vùng 4$\times$4, các khối còn lại xoay vùng 3$\times$3.
+    \end{panel}
+  \column{0.43\textwidth}
+    \begin{softpanel}
+      \minihead{CLASS XỬ LÝ ÂM THANH}
+      {\large\bfseries\color{Cyan}SoundManager}\par
+      \small Worker thread phát âm thanh từ \code{queue}; dùng \code{mutex} và \code{condition\_variable} để đồng bộ.\par\vspace{2mm}
+      \code{SoundEffect}: Rotate, Lock, LineClear, GameOver.\par
+      \code{SoundRequest}: hiệu ứng và số hàng xóa.
+    \end{softpanel}
+  \end{columns}
+\end{frame}
+
+% 16. LOGICAL MODULES IN THE SINGLE SOURCE FILE
+% ================================================================
+\begin{frame}{15  /  Phân rã module logic trong \code{Tetris.cpp}}
+\begin{columns}[T,onlytextwidth]
+  \column{0.33\textwidth}
+    \begin{panel}
+      \minihead{1. BÀN CHƠI / HIỂN THỊ}
+      \small \code{initBoard()}, \code{draw()}, \code{setupConsole()}, \code{restoreConsole()}.
+      \vspace{2mm}\par Dữ liệu: \code{board[20][15]}.
+    \end{panel}
+  \column{0.33\textwidth}
+    \begin{softpanel}
+      \minihead{2. QUẢN LÝ KHỐI}
+      \small \code{Blocks}, 7 lớp con, \code{createBlock()}, \code{spawn()}, \code{rotateBlock()}.
+      \vspace{2mm}\par Dữ liệu: \code{curBlock}, \code{nextIdx}.
+    \end{softpanel}
+  \column{0.34\textwidth}
+    \begin{panel}
+      \minihead{3. DI CHUYỂN / VA CHẠM}
+      \small \code{canMove()}, \code{canRotate()}, \code{getGhostY()}, \code{isGhostCell()}.
+      \vspace{2mm}\par Kiểm tra vị trí hợp lệ của khối.
+    \end{panel}
+\end{columns}
+\vspace{3mm}
+\begin{columns}[T,onlytextwidth]
+  \column{0.33\textwidth}
+    \begin{softpanel}
+      \minihead{4. CẬP NHẬT BÀN / XÓA HÀNG}
+      \small \code{block2Board()}, \code{boardDelBlock()}, \code{removeLine()}.
+      \vspace{2mm}\par Cố định khối và dồn hàng sau khi xóa.
+    \end{softpanel}
+  \column{0.33\textwidth}
+    \begin{panel}
+      \minihead{5. VÒNG LẶP / TRẠNG THÁI}
+      \small \code{main()}, \code{calculateScore()}.
+      \vspace{2mm}\par Xử lý phím, timer, điểm, pause và game over.
+    \end{panel}
+  \column{0.34\textwidth}
+    \begin{softpanel}
+      \minihead{6. ÂM THANH BẤT ĐỒNG BỘ}
+      \small \code{SoundManager}, \code{SoundRequest}, \code{SoundEffect}.
+      \vspace{2mm}\par Worker thread, queue, mutex và condition variable.
+    \end{softpanel}
+\end{columns}
+\end{frame}
+
+% 16. RESPONSIBILITY MATRIX FROM TEAM CONTRACT
+% ================================================================
+\begin{frame}[shrink=7]{16  /  Phân công code theo hợp đồng nhóm}
+\begin{panel}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.52}
+  \begin{tabular}{@{}p{0.55cm}p{2.65cm}p{4.35cm}p{4.35cm}@{}}
+    \toprule
+    \textcolor{Muted}{\textbf{STT}} &
+    \textcolor{Muted}{\textbf{Thành viên}} &
+    \textcolor{Muted}{\textbf{Mô-đun cốt lõi theo hợp đồng}} &
+    \textcolor{Muted}{\textbf{Chức năng mở rộng đã phân công}}\\
+    \midrule
+    1 & \textbf{Lưu Chí Bảo} & Bàn chơi và hiển thị: \code{board}, \code{initBoard()}, \code{draw()}. & Giao diện: màu theo loại khối, khung thông tin.\\
+    2 & \textbf{Nguyễn Thành Đạt} & Khối gạch: mảng \code{blocks}, sinh khối ngẫu nhiên. & Chuẩn hóa đủ 7 loại khối, mỗi loại một khối.\\
+    3 & \textbf{Nguyễn Thế Minh} & Di chuyển và va chạm: \code{canMove()}, phím A/D/X. & Xoay khối 90$^\circ$ và phím xoay.\\
+    4 & \textbf{Trương Công Lĩnh} & Đặt / xóa / cố định khối: \code{block2Board()}, \code{boardDelBlock()}, rơi tự động. & Điểm số, level và tốc độ rơi tăng dần.\\
+    5 & \textbf{Đinh Mạc Khải Nam} & Xóa dòng đầy: \code{removeLine()}. & Menu, tạm dừng, Game Over và chơi lại.\\
+    \bottomrule
+  \end{tabular}
+\end{panel}
+\vspace{2mm}
+\begin{columns}[T,onlytextwidth]
+  \column{0.50\textwidth}
+    \begin{softpanel}
+      \minihead{CÔNG VIỆC ĐIỀU PHỐI}
+      \small
+      \textbf{Gửi Overleaf:} Nguyễn Thành Đạt.\par
+      \textbf{Ghi biên bản:} Đạt $\rightarrow$ Nam $\rightarrow$ Bảo $\rightarrow$ Lĩnh $\rightarrow$ Minh.\par
+      \textbf{Review Pull Request:} các thành viên trong nhóm.
+    \end{softpanel}
+  \column{0.50\textwidth}
+    \begin{panel}
+      \minihead{ĐỐI CHIẾU VỚI MÃ NGUỒN}
+      \small
+      Hợp đồng mô tả phần việc theo chức năng. Trong phiên bản hiện tại, các hàm và class được tích hợp chung trong \code{Tetris.cpp}; vì vậy không nên diễn giải mỗi thành viên sở hữu một file / class độc lập.
+    \end{panel}
+\end{columns}
+\vspace{1mm}
+\end{frame}
+
+% ================================================================
+% 17. GIT COMMITS / PR EVIDENCE
+% ================================================================
+\begin{frame}{17  /  GitHub: nhánh và Pull Request}
+\begin{columns}[T,onlytextwidth]
+  \column{0.32\textwidth}
+    \begin{panel}
+      \minihead{NHÁNH HIỆN ĐANG HIỂN THỊ}
+      {\fontsize{27}{30}\selectfont\bfseries\color{Cyan}10}\par
+      \small nhánh (bao gồm \code{main})
+    \end{panel}
+  \column{0.34\textwidth}
+    \begin{softpanel}
+      \minihead{MERGE PR TRUY XUẤT}
+      {\fontsize{27}{30}\selectfont\bfseries\color{Mint}16}\par
+      \small merge commit: \#1, \#2, \#4--\#16
+    \end{softpanel}
+  \column{0.34\textwidth}
+    \begin{panel}
+      \minihead{KHOẢNG HOẠT ĐỘNG}
+      {\large\bfseries\color{White}20/11 -- /12/2026}\par
+      \small theo các merge commit đã truy xuất
+    \end{panel}
+\end{columns}
+\vspace{2mm}
+\begin{columns}[T,onlytextwidth]
+  \column{0.35\textwidth}
+    \begin{softpanel}
+      \minihead{NHÁNH TIÊU BIỂU}
+      \small\ttfamily
+      board-UI\par
+      remove-line\par
+      struct\_to\_class\par
+      report/latex\par
+      feature/sv3-console-controls\par
+      feature/sv2-sound
+    \end{softpanel}
+  \column{0.65\textwidth}
+    \begin{panel}
+      \minihead{CÁC MỐC MERGE / THAY ĐỔI TIÊU BIỂU}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{@{}p{1.35cm}p{1.15cm}p{4.6cm}@{}}
+        \toprule
+        \textcolor{Muted}{\textbf{Ngày}} & \textcolor{Muted}{\textbf{PR}} & \textcolor{Muted}{\textbf{Nội dung}}\\
+        \midrule
+        20/11 & \#1, \#2 & Xóa hàng; giao diện bàn chơi.\\
+        22--24/11 & \#4--\#6 & Tăng tốc sau xóa hàng; xoay khối.\\
+        28--29/11 & \#7--\#9 & Báo cáo; struct sang class; điểm và điều khiển.\\
+        30/11 & \#10--\#12 & Game Over; Ghost Piece; preview.\\
+        01/12 & \#13 & Âm thanh bất đồng bộ qua SoundManager.\\
+        \bottomrule
+      \end{tabular}
+    \end{panel}
+\end{columns}
+\vspace{1mm}
+\end{frame}
+
+% ================================================================
+% 18. MERGE CONFLICT / RESOLUTION EVIDENCE
+% ================================================================
+\begin{frame}{18  /  MERGE CONFLICT: MINH CHỨNG VÀ KẾT QUẢ HỢP NHẤT}
+
+\begin{columns}[T,onlytextwidth]
+
+  % LEFT: SCREENSHOT EVIDENCE
+  \column{0.50\textwidth}
+    \begin{panel}
+      \minihead{MINH CHỨNG CONFLICT TRÊN README.md}
+
+      \vspace{2mm}
+      \centering
+      \IfFileExists{merge_conflict_evidence.png}{
+        \includegraphics[
+          width=\linewidth,
+          height=0.56\textheight,
+          keepaspectratio
+        ]{merge_conflict_evidence.png}
+      }{
+        \fcolorbox{GridLine}{InkTwo}{
+          \parbox[c][0.45\textheight][c]{0.92\linewidth}{
+            \centering
+            \color{Muted}
+            Chưa tìm thấy ảnh minh chứng.\\[2mm]
+            Đặt file \texttt{merge\_conflict\_evidence.png}
+            cùng thư mục với main.tex.
+          }
+        }
+      }
+
+      \vspace{1mm}
+      {\scriptsize\color{Muted}
+      Ảnh chụp VS Code thể hiện hai vùng conflict
+      trong README.md.}
+    \end{panel}
+
+  % RIGHT: CONFLICT DETAILS
+  \column{0.50\textwidth}
+    \begin{softpanel}
+      \minihead{NỘI DUNG XUNG ĐỘT ĐƯỢC ĐỐI CHIẾU}
+
+      {\small\bfseries\color{Amber}1. Mô tả chức năng Game Over}
+
+      \vspace{1mm}
+      {\small
+        \textcolor{Muted}{Current change:}
+        Mô tả tạm dừng / tiếp tục bằng P/R và phát hiện
+        Game Over khi không thể sinh khối mới.
+
+        \vspace{1mm}
+        \textcolor{Muted}{Incoming change:}
+        Bổ sung chức năng bắt đầu ván mới sau Game Over.
+
+      }
+
+      \vspace{2mm}
+      {\color{GridLine}\hrule}
+      \vspace{2mm}
+
+      {\small\bfseries\color{Amber}2. Bảng phím điều khiển}
+
+      \vspace{1mm}
+      {\small
+        \textcolor{Muted}{Current change:}
+        Phím Q dùng để thoát trò chơi ngay lập tức.
+
+        \vspace{1mm}
+        \textcolor{Muted}{Incoming change:}
+        Bổ sung N / Enter để bắt đầu ván mới sau Game Over,
+        đồng thời vẫn giữ Q để thoát.
+
+        \vspace{1mm}
+        \textcolor{Mint}{\textbf{Hợp nhất:}}
+        N / Enter bắt đầu ván mới; Q thoát ở mọi trạng thái.
+      }
+    \end{softpanel}
+
+    \vspace{2mm}
+    \begin{panel}
+      \minihead{KẾT QUẢ HỢP NHẤT}
+
+      {\small
+      \begin{itemize}
+        \setlength{\itemsep}{1mm}
+        \item Giữ chức năng tạm dừng / tiếp tục bằng P/R.
+        \item Kết hợp chức năng phát hiện Game Over và chơi lại.
+        \item Thống nhất N / Enter để bắt đầu ván mới.
+        \item Giữ Q để thoát trò chơi ở mọi trạng thái.
+        \item Loại bỏ marker conflict và thống nhất README.md.
+      \end{itemize}
+      }
+    \end{panel}
+
+\end{columns}
+
+\vspace{1mm}
+\begin{center}
+  {\small\color{Mint}\bfseries
+  Kết quả: Thống nhất mô tả chức năng và bảng điều khiển.}
+\end{center}
+
+\end{frame}
+
+% 19. CONCLUSION
+% ================================================================
+\begin{frame}[shrink=8]{19  /  Kết luận và hướng phát triển}
+\begin{columns}[T,onlytextwidth]
+  \column{0.52\textwidth}
+    \begin{panel}
+      \minihead{KẾT QUẢ ĐÃ THỂ HIỆN TRONG SẢN PHẨM}
+      \begin{itemize}\setlength\itemsep{2.3mm}
+        \item Hoàn thiện một phiên bản Tetris chơi được trên Windows Console.
+        \item Minh họa tính kế thừa và đa hình qua hệ thống 7 lớp khối.
+        \item Tích hợp kiểm tra va chạm, ghost piece, preview, điểm số và tăng tốc.
+        \item Tổ chức âm thanh bằng worker thread và hàng đợi sự kiện.
+      \end{itemize}
+    \end{panel}
+  \column{0.48\textwidth}
+    \begin{softpanel}
+      \minihead{HƯỚNG CẢI TIẾN CÓ THỂ TRIỂN KHAI}
+      \begin{enumerate}\setlength\itemsep{2.3mm}
+        \item Tách mã thành nhiều module / lớp quản lý game.
+        \item Bổ sung lưu điểm cao và cấu hình người chơi.
+        \item Bổ sung level, hiệu ứng giao diện và tùy chọn âm thanh.
+        \item Xây dựng unit test cho di chuyển, xoay, xóa hàng.
+        \item Mở rộng sang thư viện đồ họa hoặc đa nền tảng.
+      \end{enumerate}
+    \end{softpanel}
+\end{columns}
+\vspace{3mm}
+\begin{center}
+  {\Large\bfseries\color{Cyan}Từ một trò chơi console đến bài thực hành tổng hợp về OOP, thuật toán và xử lý sự kiện.}
+\end{center}
+\end{frame}
+
+% ================================================================
+% 19. REFERENCES / Q&A
+% ================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Ink] (current page.south west) rectangle (current page.north east);
+  \fill[InkTwo] ([xshift=0.52\paperwidth]current page.south west) rectangle (current page.north east);
+  \fill[Cyan] (current page.north west) rectangle ([yshift=-2.2mm]current page.north east);
+\end{tikzpicture}
+\vspace{11mm}
+\begin{columns}[T,onlytextwidth]
+  \column{0.56\textwidth}
+    {\fontsize{34}{40}\selectfont\bfseries\color{White}CẢM ƠN\\\color{Cyan}ĐÃ LẮNG NGHE!}\par
+    \vspace{5mm}
+    {\Large\color{White}Q\&A}\par
+    \vspace{12mm}
+    {\color{Muted}\small NHÓM 08 -- HỌC PHẦN SS004}\par
+  \column{0.44\textwidth}
+    \begin{panel}
+      \minihead{TÀI LIỆU THAM KHẢO}
+      \small
+      \textbf{Repository GitHub}\\[1mm]
+      \href{https://github.com/MinhhNguyeen/SS004_nhom_08_do_an_CK}{\color{Cyan}\underline{SS004\_nhom\_08\_do\_an\_CK}}\\[3mm]
+      \textbf{README.md}\\[1mm]
+      \href{https://github.com/MinhhNguyeen/SS004_nhom_08_do_an_CK/blob/main/README.md}{\color{Cyan}\underline{Mô tả tính năng, cài đặt và kiến trúc OOP}}\\[3mm]
+      \textbf{Tetris.cpp}\\[1mm]
+      \href{https://github.com/MinhhNguyeen/SS004_nhom_08_do_an_CK/blob/main/Tetris.cpp}{\color{Cyan}\underline{Mã nguồn triển khai}}\\[3mm]
+      \textbf{Báo cáo nhóm}\\[1mm]
+      {\color{Muted}\small Nhom08.pdf -- hợp đồng, phân công, quy trình và công cụ nhóm.}\\[3mm]
+    \end{panel}
+\end{columns}
+\end{frame}
+
+\end{document}
